@@ -1,0 +1,44 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import ServicesSection from "@/components/sections/ServicesSection.astro";
+import Icon from "@/components/Icon.astro";
+import { href, routes, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const p = tr.pages.services;
+
+const title = `${p.title} — ${tr.meta.jobTitle}`;
+---
+
+<BaseLayout title={title} description={p.description} lang={lang} path={routes.services[lang]}>
+  <PageHeader eyebrow={p.eyebrow} title={p.title} description={p.description} />
+
+  <ServicesSection lang={lang} detailed />
+
+  <section class="pb-20">
+    <div class="container-page">
+      <div class="card relative flex flex-col items-start justify-between gap-6 overflow-hidden p-8 sm:flex-row sm:items-center sm:p-10" data-reveal>
+        <div class="bg-glow -right-10 top-0 h-48 w-72 bg-blue-500/25" aria-hidden="true"></div>
+        <div class="relative">
+          <h2 class="font-display text-2xl font-bold text-ink">{tr.sections.contact.title}</h2>
+          <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted">{tr.sections.contact.description}</p>
+        </div>
+        <div class="relative flex flex-wrap gap-3">
+          <a href={href("contact", lang)} class="btn btn-primary">
+            <Icon name="send" size={16} />
+            {tr.common.contactMe}
+          </a>
+          <a href={href("projects", lang)} class="btn btn-outline">
+            {tr.common.allProjects}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

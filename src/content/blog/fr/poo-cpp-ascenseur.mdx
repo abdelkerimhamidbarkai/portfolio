@@ -1,0 +1,49 @@
+---
+title: "POO en C++ : concevoir un ascenseur"
+description: "Comment modéliser un ascenseur multi-étages en C++ avec des classes propres, une machine à états et un peu de polymorphisme."
+date: "2026-11-12"
+tags: ["C++", "POO", "Architecture"]
+cover: "blog/poo-cpp-ascenseur"
+---
+
+L'ascenseur est un exercice d'école classique, mais il cache une vraie difficulté : coordonner des états et des événements sans transformer le code en un immense `if/else`. Voici comment je l'ai conçu en **C++ orienté objet**.
+
+## Identifier les responsabilités
+
+Avant d'écrire une ligne, j'ai listé ce que fait un ascenseur :
+
+- une **cabine** connaît son étage, sa direction et l'état de ses portes ;
+- des **requêtes** arrivent depuis les étages ou depuis la cabine ;
+- une **logique de contrôle** décide du prochain étage à desservir.
+
+Chaque responsabilité devient une classe. La cabine n'a pas besoin de savoir comment les appels sont stockés, et le contrôleur n'a pas à manipuler les portes directement.
+
+## Une machine à états
+
+Un ascenseur passe par quelques états simples : `ARRÊT`, `MONTÉE`, `DESCENTE`, `PORTES_OUVERTES`. Chaque événement (nouvel appel, arrivée à un étage, fin du minuteur) déclenche une transition. Écrire cette machine explicitement évite les incohérences du type « portes ouvertes en pleine course ».
+
+## Héritage et polymorphisme
+
+Les requêtes peuvent venir d'un étage ou de la cabine. Une classe de base `Requete` avec une méthode virtuelle `traiter()` permet de les manipuler de la même façon :
+
+```cpp
+class Requete {
+public:
+    virtual ~Requete() = default;
+    virtual void traiter(Ascenseur& a) const = 0;
+};
+```
+
+Le contrôleur parcourt une collection de requêtes sans connaître leur type exact. Ajouter un nouveau type de requête ne demande alors aucune modification de la boucle principale.
+
+## Encapsulation et const-correctness
+
+Les attributs de la cabine sont privés ; on expose seulement les opérations utiles (`appeler`, `ouvrirPortes`, `etat`). Les méthodes qui ne modifient pas l'objet sont marquées `const`, ce qui documente l'intention et permet au compilateur de détecter les erreurs.
+
+## Ce que j'ai appris
+
+- Commencer par le modèle avant de coder : un diagramme de classes simple fait gagner beaucoup de temps.
+- Préférer plusieurs petites classes à une classe géante.
+- Utiliser le polymorphisme quand les comportements varient, pas seulement pour « faire de la POO ».
+
+Un bon exercice, donc — et un excellent prétexte pour soigner son C++ moderne.

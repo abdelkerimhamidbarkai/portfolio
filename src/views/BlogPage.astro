@@ -1,0 +1,54 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import PostCard from "@/components/PostCard.astro";
+import { routes, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+import { getPosts } from "@/lib/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const p = tr.pages.blog;
+const posts = await getPosts(lang);
+const [featured, ...rest] = posts;
+
+const title = `${p.title} — ${tr.meta.jobTitle}`;
+---
+
+<BaseLayout title={title} description={p.description} lang={lang} path={routes.blog[lang]}>
+  <PageHeader eyebrow={p.eyebrow} title={p.title} description={p.description} />
+
+  <section class="section relative overflow-hidden">
+    <div class="bg-glow -right-20 top-16 h-72 w-72 bg-cyan-400/20" aria-hidden="true"></div>
+    <div class="container-page relative">
+      {
+        featured && (
+          <div class="mb-8">
+            <PostCard entry={featured} lang={lang} featured />
+          </div>
+        )
+      }
+
+      {
+        rest.length > 0 && (
+          <div class="grid gap-6 md:grid-cols-2">
+            {rest.map((entry, index) => (
+              <PostCard entry={entry} lang={lang} delay={index * 90} />
+            ))}
+          </div>
+        )
+      }
+
+      {
+        posts.length === 0 && (
+          <p class="text-center text-muted">
+            {lang === "fr" ? "Aucun article pour le moment." : "No articles yet."}
+          </p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

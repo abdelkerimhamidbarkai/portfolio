@@ -1,0 +1,142 @@
+---
+import Icon from "../Icon.astro";
+import VideoLoop from "../VideoLoop.astro";
+import Hero3D from "../Hero3D.tsx";
+import { asset, href, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+import { socials } from "@/data/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+
+const profileSrc = asset("media/profile-960.webp");
+const profileSrcSet = `${asset("media/profile-640.webp")} 640w, ${asset("media/profile-960.webp")} 960w`;
+---
+
+<section class="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-[#060a13] text-slate-100">
+  <!-- Fond : boucle vidéo Remotion + constellation Three.js -->
+  <div class="absolute inset-0 -z-10">
+    <VideoLoop src="hero" autoplay eager class="hero-video" imgClass="hero-video" alt="" />
+    <div class="hero-overlay"></div>
+    <div class="absolute inset-0 opacity-70">
+      <Hero3D client:load />
+    </div>
+    <div class="bg-grid absolute inset-0 opacity-[0.14]"></div>
+  </div>
+
+  <div class="container-page relative grid w-full items-center gap-12 py-16 lg:grid-cols-[1.12fr_0.88fr] lg:py-20">
+    <!-- Texte -->
+    <div>
+      <p
+        data-hero-anim
+        class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-200 backdrop-blur"
+      >
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+        </span>
+        {tr.common.available}
+      </p>
+
+      <p data-hero-anim class="mt-6 font-mono text-sm text-cyan-300">{tr.hero.greeting}</p>
+
+      <h1
+        data-hero-anim
+        class="mt-3 text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl"
+      >
+        Abdelkerim <span class="text-gradient">Hamid Barkai</span>
+      </h1>
+
+      <p
+        data-hero-anim
+        class="mt-5 flex min-h-[2.4rem] flex-wrap items-center gap-x-3 text-lg font-semibold text-slate-100 sm:text-2xl"
+      >
+        <span class="font-mono text-cyan-300" aria-hidden="true">&gt;</span>
+        <span data-typewriter-words={JSON.stringify(tr.hero.roles)}>{tr.hero.roles[0]}</span>
+        <span class="type-cursor" aria-hidden="true"></span>
+      </p>
+
+      <p data-hero-anim class="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+        {tr.hero.tagline}
+      </p>
+
+      <div data-hero-anim class="mt-8 flex flex-wrap items-center gap-3">
+        <a href={href("projects", lang)} class="btn btn-primary">
+          {tr.hero.ctaProjects}
+          <Icon name="arrow-right" size={17} />
+        </a>
+        <a
+          href={href("contact", lang)}
+          class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:-translate-y-0.5 hover:border-cyan-300 hover:text-cyan-200"
+        >
+          <Icon name="send" size={16} />
+          {tr.hero.ctaContact}
+        </a>
+      </div>
+
+      <div data-hero-anim class="mt-8 flex flex-wrap items-center gap-3">
+        <span class="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-slate-400">
+          {tr.contact.socialLabel}
+        </span>
+        <ul class="flex items-center gap-2">
+          {
+            socials.map((s) => (
+              <li>
+                <a
+                  href={s.url}
+                  target={s.url.startsWith("http") ? "_blank" : undefined}
+                  rel={s.url.startsWith("http") ? "noopener noreferrer" : undefined}
+                  aria-label={s.label}
+                  title={s.label}
+                  class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 backdrop-blur transition hover:-translate-y-0.5 hover:border-cyan-300 hover:text-cyan-200"
+                >
+                  <Icon name={s.icon} size={18} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Photo -->
+    <div data-hero-anim class="relative mx-auto w-full max-w-[19rem] sm:max-w-sm lg:max-w-md">
+      <div class="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-blue-500/35 via-cyan-400/20 to-transparent blur-2xl" aria-hidden="true"></div>
+      <div class="relative overflow-hidden rounded-[1.75rem] border border-white/15 bg-slate-900/50 p-2 shadow-2xl shadow-blue-950/50 backdrop-blur">
+        <img
+          src={profileSrc}
+          srcset={profileSrcSet}
+          sizes="(min-width: 1024px) 420px, (min-width: 640px) 380px, 300px"
+          width="960"
+          height="1280"
+          alt={tr.hero.photoAlt}
+          class="aspect-[4/5] w-full rounded-[1.35rem] object-cover object-center"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <div class="pointer-events-none absolute inset-2 rounded-[1.35rem] ring-1 ring-inset ring-white/10"></div>
+        <div class="absolute inset-x-5 bottom-5 rounded-2xl border border-white/15 bg-slate-950/75 px-4 py-3 backdrop-blur-md">
+          <p class="font-mono text-[0.66rem] uppercase tracking-[0.2em] text-cyan-300">{tr.hero.location}</p>
+          <p class="mt-1 text-sm font-semibold text-white">
+            {lang === "fr"
+              ? "Développeur web & passionné de cybersécurité"
+              : "Web developer & cybersecurity enthusiast"}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicateur de scroll -->
+  <a
+    href="#about"
+    class="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-slate-400 transition hover:text-cyan-300 md:flex"
+  >
+    {tr.common.scroll}
+    <Icon name="arrow-down" size={15} class="animate-bounce" />
+  </a>
+</section>

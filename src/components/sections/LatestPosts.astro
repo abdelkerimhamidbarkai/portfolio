@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from "astro:content";
+import SectionHeading from "../SectionHeading.astro";
+import PostCard from "../PostCard.astro";
+import Icon from "../Icon.astro";
+import { href, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  posts: CollectionEntry<"blog">[];
+}
+const { lang, posts } = Astro.props;
+const tr = t(lang);
+---
+
+<section class="section relative overflow-hidden border-y border-line bg-surface/30">
+  <div class="bg-glow -left-16 bottom-0 h-72 w-72 bg-cyan-400/20" aria-hidden="true"></div>
+  <div class="container-page relative">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" data-reveal>
+      <SectionHeading
+        eyebrow={tr.sections.blog.eyebrow}
+        title={tr.sections.blog.title}
+        description={tr.sections.blog.description}
+      />
+      <a href={href("blog", lang)} class="link-arrow shrink-0">
+        {tr.common.allArticles}
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        posts.map((entry, index) => (
+          <PostCard entry={entry} lang={lang} delay={index * 90} />
+        ))
+      }
+    </div>
+  </div>
+</section>

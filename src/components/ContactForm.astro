@@ -1,0 +1,90 @@
+---
+import Icon from "./Icon.astro";
+import { site } from "@/data/site";
+import { t } from "@/i18n/ui";
+import type { Lang } from "@/i18n/routes";
+
+interface Props {
+  lang: Lang;
+  class?: string;
+}
+const { lang, class: className = "" } = Astro.props;
+const tr = t(lang);
+const c = tr.contact;
+const key = site.web3formsKey;
+---
+
+<form
+  data-contact-form
+  data-access-key={key}
+  data-msg-sending={c.sending}
+  data-msg-success={c.success}
+  data-msg-error={c.error}
+  data-msg-invalid={c.invalid}
+  data-msg-config={c.configMissing}
+  class:list={["space-y-4", className]}
+  novalidate
+>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="contact-name" class="mb-1.5 block text-sm font-medium text-ink">{c.name}</label>
+      <input
+        id="contact-name"
+        name="name"
+        type="text"
+        required
+        autocomplete="name"
+        placeholder={c.namePlaceholder}
+        class="field"
+      />
+    </div>
+    <div>
+      <label for="contact-email" class="mb-1.5 block text-sm font-medium text-ink">{c.email}</label>
+      <input
+        id="contact-email"
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        placeholder={c.emailPlaceholder}
+        class="field"
+      />
+    </div>
+  </div>
+
+  <div>
+    <label for="contact-subject" class="mb-1.5 block text-sm font-medium text-ink">{c.subject}</label>
+    <input
+      id="contact-subject"
+      name="subject"
+      type="text"
+      required
+      placeholder={c.subjectPlaceholder}
+      class="field"
+    />
+  </div>
+
+  <div>
+    <label for="contact-message" class="mb-1.5 block text-sm font-medium text-ink">{c.message}</label>
+    <textarea
+      id="contact-message"
+      name="message"
+      rows="6"
+      required
+      placeholder={c.messagePlaceholder}
+      class="field resize-y"></textarea>
+  </div>
+
+  <!-- Honeypot anti-spam Web3Forms : ne pas remplir -->
+  <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <button type="submit" class="btn btn-primary">
+      <Icon name="send" size={16} />
+      <span data-button-label>{c.send}</span>
+    </button>
+    <p class="max-w-xs text-xs leading-relaxed text-muted">{c.privacy}</p>
+  </div>
+
+  <p data-status class="form-status" role="status" aria-live="polite"></p>
+</form>

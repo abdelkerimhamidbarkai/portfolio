@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>404 — Fond ambiant</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .scanlines {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(148, 180, 220, 0.05) 0px,
+          rgba(148, 180, 220, 0.05) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+        mix-blend-mode: screen;
+        pointer-events: none;
+        z-index: 30;
+      }
+      .sweep {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 180px;
+        top: -180px;
+        background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.1), transparent);
+        z-index: 29;
+      }
+      .big404 {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        font-family: var(--font-display);
+        font-size: 340px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: rgba(148, 180, 220, 0.07);
+        white-space: nowrap;
+        user-select: none;
+      }
+      .big404.clone {
+        color: rgba(34, 211, 238, 0.16);
+        mix-blend-mode: screen;
+        z-index: 2;
+      }
+      .big404.clone2 {
+        color: rgba(129, 140, 248, 0.14);
+        mix-blend-mode: screen;
+        z-index: 2;
+      }
+      .orbit {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px dashed rgba(125, 211, 252, 0.22);
+      }
+      .node {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #67e8f9;
+        box-shadow: 0 0 18px 4px rgba(34, 211, 238, 0.6);
+        left: -5px;
+        top: -5px;
+      }
+      .term {
+        position: absolute;
+        left: 50%;
+        top: 58%;
+        transform: translateX(-50%);
+        width: 440px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 180, 220, 0.18);
+        background: rgba(6, 13, 26, 0.72);
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: #9fb6d6;
+        box-shadow: 0 30px 70px -30px rgba(2, 8, 23, 0.9);
+        z-index: 12;
+        backdrop-filter: blur(6px);
+      }
+      .term .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        line-height: 1.9;
+      }
+      .term .prompt { color: #34d399; }
+      .term .path { color: #7dd3fc; }
+      .term .err { color: #fda4af; }
+      .cursor-b {
+        display: inline-block;
+        width: 7px;
+        height: 14px;
+        background: #22d3ee;
+        vertical-align: -2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div id="scene-404" class="scene clip" data-start="0" data-duration="6" data-track-index="0">
+        <div class="grid-bg" style="opacity: 0.55"></div>
+        <div class="glow" id="glow1" style="left: 360px; top: 80px; width: 560px; height: 560px; background: rgba(37, 99, 235, 0.32)"></div>
+        <div class="glow" id="glow2" style="left: 760px; top: 280px; width: 480px; height: 480px; background: rgba(34, 211, 238, 0.2)"></div>
+        <div class="glow" id="glow3" style="left: 60px; top: 380px; width: 380px; height: 380px; background: rgba(129, 140, 248, 0.2)"></div>
+
+        <!-- Grand 404 en filigrane (au centre) -->
+        <div class="big404" id="ghost">404</div>
+        <div class="big404 clone" id="g-cyan">404</div>
+        <div class="big404 clone2" id="g-indigo">404</div>
+
+        <!-- Anneaux & nœuds orbitaux -->
+        <div id="orbit-wrap" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%">
+          <div class="orbit" style="left: 330px; top: 110px; width: 620px; height: 620px"></div>
+          <div class="orbit" style="left: 270px; top: 50px; width: 740px; height: 740px; border-color: rgba(129, 140, 248, 0.16)"></div>
+          <div class="orbit" style="left: 430px; top: 210px; width: 420px; height: 420px; border-style: solid; border-color: rgba(56, 189, 248, 0.12)"></div>
+          <div id="spinner" style="position: absolute; left: 330px; top: 110px; width: 620px; height: 620px">
+            <div class="node" style="left: 50%; top: -5px"></div>
+            <div class="node" style="left: 8%; top: 70%; background: #818cf8; box-shadow: 0 0 18px 4px rgba(129, 140, 248, 0.6)"></div>
+            <div class="node" style="left: 90%; top: 58%; background: #6ee7b7; box-shadow: 0 0 18px 4px rgba(52, 211, 153, 0.55)"></div>
+          </div>
+          <div id="spinner2" style="position: absolute; left: 270px; top: 50px; width: 740px; height: 740px">
+            <div class="node" style="left: 14%; top: 20%; background: #fbbf24; box-shadow: 0 0 18px 4px rgba(251, 191, 36, 0.55)"></div>
+            <div class="node" style="left: 86%; top: 80%; background: #67e8f9"></div>
+          </div>
+        </div>
+
+        <!-- Terminal -->
+        <div class="term" id="term">
+          <div class="row"><span class="prompt">➜</span><span class="path">~</span><span id="cmd"></span></div>
+          <div class="row"><span class="err" id="err">erreur 404 : page introuvable</span></div>
+        </div>
+
+        <div class="sweep" id="sweep"></div>
+        <div class="scanlines"></div>
+        <div class="vignette" style="z-index: 31"></div>
+        <div class="watermark" style="z-index: 32"><b>AH</b> Portfolio · 2025</div>
+        <div id="fade" class="fade" style="opacity: 1; z-index: 40"></div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+      tl.to("#fade", { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 0);
+      tl.to("#fade", { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 5.55);
+
+      // Ambiance
+      tl.from("#ghost", { opacity: 0, scale: 1.14, duration: 1.1 }, 0.15);
+      tl.from(["#g-cyan", "#g-indigo"], { opacity: 0, duration: 0.8, stagger: 0.12 }, 0.35);
+      tl.from(".orbit", { opacity: 0, scale: 0.82, duration: 0.9, stagger: 0.1, transformOrigin: "50% 50%" }, 0.25);
+      tl.from(".node", { opacity: 0, scale: 0, duration: 0.5, stagger: 0.1, ease: "back.out(2)" }, 0.7);
+
+      // Rotations lentes
+      tl.to("#spinner", { rotate: 360, duration: 5.6, ease: "none", transformOrigin: "50% 50%" }, 0.2);
+      tl.to("#spinner2", { rotate: -360, duration: 5.6, ease: "none", transformOrigin: "50% 50%" }, 0.2);
+
+      // Dérive des halos
+      tl.to("#glow1", { x: 60, y: 30, duration: 2.8, repeat: 1, yoyo: true, ease: "sine.inOut" }, 0.2);
+      tl.to("#glow2", { x: -70, y: -24, duration: 2.6, repeat: 1, yoyo: true, ease: "sine.inOut" }, 0.2);
+      tl.to("#glow3", { x: 40, y: -34, duration: 2.5, repeat: 1, yoyo: true, ease: "sine.inOut" }, 0.2);
+
+      // Terminal : frappe du chemin puis erreur
+      const cmd = "cd /page-introuvable";
+      const cmdEl = document.getElementById("cmd");
+      const err = "erreur 404 : page introuvable";
+      const errEl = document.getElementById("err");
+      const state = { i: 0, j: 0 };
+
+      tl.from("#term", { opacity: 0, y: 22, duration: 0.6 }, 0.65);
+      tl.to(state, {
+        i: cmd.length,
+        duration: cmd.length * 0.045,
+        ease: "none",
+        onUpdate: () => {
+          cmdEl.textContent = cmd.slice(0, Math.round(state.i)) + "▌";
+        },
+      }, 1.0);
+      tl.to(state, {
+        j: err.length,
+        duration: err.length * 0.035,
+        ease: "none",
+        onStart: () => {
+          cmdEl.textContent = cmd;
+          errEl.textContent = "";
+        },
+        onUpdate: () => {
+          errEl.textContent = err.slice(0, Math.round(state.j));
+        },
+      }, 2.05);
+      tl.fromTo("#err", { opacity: 0.4 }, { opacity: 1, duration: 0.22, repeat: 9, yoyo: true, ease: "steps(1)" }, 3.6);
+
+      // Glitch du grand 404 : rafales déterministes
+      const ghost = document.getElementById("ghost");
+      const cyan = document.getElementById("g-cyan");
+      const indigo = document.getElementById("g-indigo");
+      const glitch = (t, amp, dur) => {
+        tl.to(cyan, { x: amp, y: -amp * 0.3, skewX: amp * 0.4, duration: dur, ease: "steps(2)" }, t);
+        tl.to(indigo, { x: -amp, y: amp * 0.25, skewX: -amp * 0.3, duration: dur, ease: "steps(2)" }, t);
+        tl.to(ghost, { skewX: amp * 0.15, duration: dur * 0.5, ease: "steps(1)" }, t);
+        tl.to([cyan, indigo], { x: 0, y: 0, skewX: 0, duration: dur, ease: "steps(2)" }, t + dur);
+        tl.to(ghost, { skewX: 0, duration: dur * 0.5, ease: "steps(1)" }, t + dur * 0.5);
+      };
+      glitch(1.35, 14, 0.1);
+      glitch(2.6, 9, 0.08);
+      glitch(3.25, 18, 0.12);
+      glitch(4.35, 11, 0.09);
+      glitch(5.05, 15, 0.1);
+
+      // Respiration lente du halo central
+      tl.to("#ghost", { opacity: 0.95, duration: 1.4, repeat: 2, yoyo: true, ease: "sine.inOut" }, 1.3);
+
+      // Balayage lumineux
+      tl.fromTo("#sweep", { y: 0, opacity: 0.9 }, { y: 1040, opacity: 0.9, duration: 2.2, ease: "none", repeat: 1 }, 0.9);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

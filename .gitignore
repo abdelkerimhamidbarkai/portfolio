@@ -1,0 +1,22 @@
+# build
+dist/
+.astro/
+.output/
+
+# dependencies
+node_modules/
+
+# env
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.log
+npm-debug.log*
+Thumbs.db
+
+# hyperframes : état local du CLI et assets synchronisés par scripts/sync-hf-assets.sh
+**/.hyperframes/
+media-src/hyperframes/**/assets/

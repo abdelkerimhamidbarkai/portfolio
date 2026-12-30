@@ -1,0 +1,70 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Icon from "@/components/Icon.astro";
+import { href, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const nf = tr.notFound;
+
+const path = lang === "fr" ? "/404/" : "/en/404/";
+---
+
+<BaseLayout title={`404 — ${nf.title} — ${tr.meta.jobTitle}`} description={nf.text} lang={lang} path={path} noindex>
+  <section class="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-[#060a13] text-slate-100">
+    <div class="absolute inset-0 -z-10">
+      <video
+        class="hero-video motion-media"
+        muted
+        loop
+        playsinline
+        autoplay
+        preload="metadata"
+        poster={`${import.meta.env.BASE_URL}media/404-poster.jpg`}
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <source src={`${import.meta.env.BASE_URL}media/404.webm`} type="video/webm" />
+        <source src={`${import.meta.env.BASE_URL}media/404.mp4`} type="video/mp4" />
+      </video>
+      <img src={`${import.meta.env.BASE_URL}media/404-poster.jpg`} alt="" class="hero-video static-media object-cover" />
+      <div class="hero-overlay"></div>
+      <div class="bg-grid absolute inset-0 opacity-[0.14]"></div>
+    </div>
+
+    <div class="container-page relative py-20 text-center">
+      <p class="font-mono text-sm uppercase tracking-[0.3em] text-cyan-300" data-hero-anim>
+        $ cd /chemin/introuvable
+      </p>
+      <p
+        class="text-gradient mt-4 font-display text-[6.5rem] font-bold leading-none sm:text-[10rem] lg:text-[13rem]"
+        data-hero-anim
+      >
+        404
+      </p>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl" data-hero-anim>
+        {nf.title}
+      </h1>
+      <p class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-300" data-hero-anim>
+        {nf.text}
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3" data-hero-anim>
+        <a href={href("home", lang)} class="btn btn-primary">
+          <Icon name="arrow-left" size={16} />
+          {nf.cta}
+        </a>
+        <a
+          href={href("projects", lang)}
+          class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:-translate-y-0.5 hover:border-cyan-300 hover:text-cyan-200"
+        >
+          {tr.nav.projects}
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

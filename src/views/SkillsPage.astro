@@ -1,0 +1,38 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import SkillsSection from "@/components/sections/SkillsSection.astro";
+import Icon from "@/components/Icon.astro";
+import { href, routes, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const p = tr.pages.skills;
+
+const title = `${p.title} — ${tr.meta.jobTitle}`;
+---
+
+<BaseLayout title={title} description={p.description} lang={lang} path={routes.skills[lang]}>
+  <PageHeader eyebrow={p.eyebrow} title={p.title} description={p.description} />
+
+  <SkillsSection lang={lang} detailed autoplay />
+
+  <section class="pb-20">
+    <div class="container-page">
+      <div class="card flex flex-col items-start justify-between gap-5 p-7 sm:flex-row sm:items-center" data-reveal>
+        <div>
+          <h2 class="font-display text-xl font-bold text-ink">{tr.sections.featured.title}</h2>
+          <p class="mt-1.5 max-w-xl text-sm text-muted">{tr.sections.featured.description}</p>
+        </div>
+        <a href={href("projects", lang)} class="btn btn-primary shrink-0">
+          {tr.common.allProjects}
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

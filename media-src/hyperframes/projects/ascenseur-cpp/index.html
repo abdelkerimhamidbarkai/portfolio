@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>Projet — Ascenseur en C++</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .floor-label {
+        position: absolute;
+        left: 24px;
+        width: 72px;
+        text-align: center;
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 700;
+        color: #7f97ba;
+        z-index: 6;
+      }
+      .floor-slab {
+        position: absolute;
+        left: 10px;
+        width: 476px;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(148, 180, 220, 0.28), rgba(148, 180, 220, 0.08));
+        z-index: 3;
+      }
+      .floor-dot {
+        position: absolute;
+        left: 106px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #334a6b;
+        z-index: 4;
+      }
+      .floor-dot.on {
+        background: #22d3ee;
+        box-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+      }
+      .ind-num {
+        position: absolute;
+        left: 356px;
+        top: 94px;
+        width: 118px;
+        text-align: center;
+        font-family: var(--font-display);
+        font-size: 70px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: #a5f3fc;
+        text-shadow: 0 0 34px rgba(34, 211, 238, 0.45);
+      }
+      .state-txt {
+        position: absolute;
+        right: 18px;
+        top: 13px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div id="scene-elevator" class="scene clip" data-start="0" data-duration="6" data-track-index="0">
+        <div class="grid-bg"></div>
+        <div class="glow" style="left: 700px; top: 90px; width: 520px; height: 520px; background: rgba(37, 99, 235, 0.34)"></div>
+        <div class="glow" style="left: -140px; top: 380px; width: 440px; height: 440px; background: rgba(129, 140, 248, 0.18)"></div>
+
+        <!-- Colonne texte -->
+        <div style="position: absolute; left: 64px; top: 110px; width: 560px">
+          <p class="eyebrow" id="eyebrow">Projet 02 · Programmation orientée objet</p>
+          <h1 class="display" style="margin-top: 18px; font-size: 76px; line-height: 0.98">
+            <span id="title-a" style="display: block">Ascenseur</span>
+            <span id="title-b" class="grad" style="display: block; margin-top: 4px">en C++</span>
+          </h1>
+          <p id="sub" class="sub" style="margin-top: 22px; max-width: 480px">
+            Un simulateur multi-étages qui modélise classes, héritage et machine à états.
+          </p>
+          <div id="tags" class="kbd-row" style="margin-top: 24px">
+            <span class="chip blue">C++</span>
+            <span class="chip cyan">POO</span>
+            <span class="chip">Machine à états</span>
+            <span class="chip">UML</span>
+          </div>
+
+          <div id="classcard" class="panel" style="margin-top: 32px; width: 500px; padding: 14px 18px 15px; border-radius: 16px">
+            <p class="mono" style="font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px">Ascenseur.hpp</p>
+            <div class="code" style="font-size: 12.5px; line-height: 1.62">
+              <span class="ln" data-l><span class="c-kw">class</span> <span class="c-fn">Ascenseur</span> <span class="c-op">:</span> <span class="c-kw">public</span> <span class="c-fn">Equipement</span> <span class="c-op">{</span></span>
+              <span class="ln" data-l>  <span class="c-kw">int</span> etage <span class="c-op">=</span> <span class="c-num">1</span><span class="c-op">;</span>  <span class="c-kw">bool</span> porteOuverte <span class="c-op">=</span> <span class="c-kw">false</span><span class="c-op">;</span></span>
+              <span class="ln" data-l>  <span class="c-kw">void</span> <span class="c-fn">monter</span><span class="c-op">();</span>  <span class="c-kw">void</span> <span class="c-fn">descendre</span><span class="c-op">();</span></span>
+              <span class="ln" data-l><span class="c-op">};</span><span class="cursor" id="caret"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panneau immeuble -->
+        <div id="building" class="panel" style="position: absolute; left: 720px; top: 112px; width: 496px; height: 472px; overflow: hidden">
+          <div class="window-bar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <span class="window-title">simulation · ascenseur.cpp</span>
+            <span id="state-arret" class="state-txt emerald">● arrêt</span>
+            <span id="state-up" class="state-txt cyan" style="opacity: 0">▲ montée</span>
+            <span id="state-down" class="state-txt blue" style="opacity: 0">▼ descente</span>
+          </div>
+
+          <!-- Étages -->
+          <div class="floor-slab" style="top: 370px"></div>
+          <div class="floor-slab" style="top: 284px"></div>
+          <div class="floor-slab" style="top: 198px"></div>
+          <div class="floor-slab" style="top: 112px"></div>
+          <div class="floor-slab" style="top: 26px"></div>
+
+          <div class="floor-label" style="top: 71px">5</div>
+          <div class="floor-label" style="top: 157px">4</div>
+          <div class="floor-label" style="top: 243px">3</div>
+          <div class="floor-label" style="top: 329px">2</div>
+          <div class="floor-label" style="top: 415px">1</div>
+
+          <span class="floor-dot" style="top: 73px"></span>
+          <span class="floor-dot" style="top: 159px"></span>
+          <span class="floor-dot" style="top: 245px"></span>
+          <span class="floor-dot" style="top: 331px"></span>
+          <span class="floor-dot" style="top: 417px"></span>
+
+          <!-- Colonne + câble -->
+          <div style="position: absolute; left: 118px; top: 24px; width: 220px; height: 448px; background: linear-gradient(180deg, rgba(6, 12, 24, 0.65), rgba(8, 17, 32, 0.35)); border-left: 1px solid rgba(148, 180, 220, 0.16); border-right: 1px solid rgba(148, 180, 220, 0.16); z-index: 1"></div>
+          <div style="position: absolute; left: 227px; top: 24px; width: 2px; height: 448px; background: linear-gradient(180deg, rgba(125, 211, 252, 0.1), rgba(125, 211, 252, 0.35)); z-index: 2"></div>
+
+          <!-- Cabine -->
+          <div id="car" style="position: absolute; left: 138px; top: 397px; width: 140px; height: 64px; z-index: 7; border-radius: 10px; border: 2px solid rgba(125, 211, 252, 0.9); background: #071a36; box-shadow: 0 0 34px rgba(56, 189, 248, 0.4), inset 0 0 20px rgba(56, 189, 248, 0.2); overflow: hidden">
+            <div style="position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(34, 211, 238, 0.5), rgba(8, 20, 38, 0.9) 75%)"></div>
+            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-mono); font-size: 20px; color: #e0f2fe; opacity: 0.8">
+              <span>▲</span><span>▼</span>
+            </div>
+            <div id="door-l" style="position: absolute; left: 0; top: 0; width: 70px; height: 100%; background: linear-gradient(180deg, #13335c, #0b2242); border-right: 1px solid rgba(148, 180, 220, 0.35)"></div>
+            <div id="door-r" style="position: absolute; left: 70px; top: 0; width: 70px; height: 100%; background: linear-gradient(180deg, #13335c, #0b2242); border-left: 1px solid rgba(125, 211, 252, 0.28)"></div>
+          </div>
+
+          <!-- Indicateur d'étage -->
+          <p class="mono" style="position: absolute; left: 356px; top: 66px; width: 118px; text-align: center; font-size: 10px; letter-spacing: 0.26em; color: var(--muted)">ÉTAGE</p>
+          <div id="ind1" class="ind-num">1</div>
+          <div id="ind2" class="ind-num" style="opacity: 0">2</div>
+          <div id="ind3" class="ind-num" style="opacity: 0">3</div>
+          <div id="ind4" class="ind-num" style="opacity: 0">4</div>
+          <div id="ind5" class="ind-num" style="opacity: 0">5</div>
+          <div style="position: absolute; left: 376px; top: 182px; width: 78px; height: 1px; background: var(--line)"></div>
+          <p class="mono" style="position: absolute; left: 356px; top: 198px; width: 118px; text-align: center; font-size: 10px; letter-spacing: 0.2em; color: var(--muted)">ÉTAT</p>
+          <p id="state-chip" class="mono cyan" style="position: absolute; left: 356px; top: 222px; width: 118px; text-align: center; font-size: 12px">arrêt</p>
+          <div id="calls" style="position: absolute; left: 360px; top: 288px; width: 110px; display: flex; flex-direction: column; gap: 8px; align-items: center">
+            <span class="chip cyan" style="width: 92px; justify-content: center; font-size: 11px; padding: 4px 8px">appel 4 ▲</span>
+            <span class="chip blue" style="width: 92px; justify-content: center; font-size: 11px; padding: 4px 8px">appel 2 ▼</span>
+            <span class="chip" style="width: 92px; justify-content: center; font-size: 11px; padding: 4px 8px">appel 5 ▲</span>
+          </div>
+        </div>
+
+        <!-- Badge flottant -->
+        <div id="badge" class="chip cyan float-y" style="position: absolute; left: 664px; top: 84px">héritage · polymorphisme</div>
+
+        <div class="bottom-shade"></div>
+        <div class="watermark"><b>AH</b> Portfolio · 2025</div>
+        <div id="fade" class="fade" style="opacity: 1"></div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+      tl.to("#fade", { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 0);
+      tl.to("#fade", { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 5.55);
+
+      // Texte
+      tl.from("#eyebrow", { opacity: 0, x: -26, duration: 0.5 }, 0.2);
+      tl.from("#title-a", { opacity: 0, y: 52, duration: 0.75 }, 0.3);
+      tl.from("#title-b", { opacity: 0, y: 52, duration: 0.75 }, 0.42);
+      tl.from("#sub", { opacity: 0, y: 24, duration: 0.6 }, 0.62);
+      tl.from("#tags .chip", { opacity: 0, y: 14, scale: 0.8, stagger: 0.08, duration: 0.4, ease: "back.out(2)" }, 0.82);
+      tl.from("#classcard", { opacity: 0, y: 24, duration: 0.6 }, 0.95);
+      tl.from("#classcard [data-l]", { opacity: 0, x: 12, stagger: 0.12, duration: 0.26 }, 1.15);
+      tl.fromTo("#caret", { opacity: 0 }, { opacity: 1, duration: 0.3, repeat: 7, yoyo: true, ease: "steps(1)" }, 1.9);
+
+      // Immeuble
+      tl.from("#building", { opacity: 0, x: 46, scale: 0.96, duration: 0.7 }, 0.32);
+      tl.from(".floor-slab", { opacity: 0, scaleX: 0, transformOrigin: "left center", stagger: 0.07, duration: 0.45 }, 0.55);
+      tl.from(".floor-label", { opacity: 0, x: -16, stagger: 0.07, duration: 0.4 }, 0.6);
+      tl.from(".floor-dot", { opacity: 0, scale: 0, stagger: 0.07, duration: 0.3 }, 0.7);
+      tl.from("#car", { opacity: 0, scale: 0.7, duration: 0.55, ease: "back.out(1.8)" }, 0.7);
+      tl.from(["#ind1", "#calls .chip", "#state-chip"], { opacity: 0, y: 10, stagger: 0.08, duration: 0.4 }, 1.0);
+
+      // --- Cinématique de la cabine ---
+      // Repère : haut de cabine = 509 (étage 1), 423 (2), 337 (3), 251 (4), 165 (5)
+      const up = { ease: "power2.inOut" };
+      const down = { ease: "power2.inOut" };
+      const setState = (t, active) => {
+        tl.to("#state-arret", { opacity: active === "arret" ? 1 : 0, duration: 0.15 }, t);
+        tl.to("#state-up", { opacity: active === "up" ? 1 : 0, duration: 0.15 }, t);
+        tl.to("#state-down", { opacity: active === "down" ? 1 : 0, duration: 0.15 }, t);
+      };
+      const setInd = (t, n) => {
+        for (let i = 1; i <= 5; i++) {
+          tl.to("#ind" + i, { opacity: i === n ? 1 : 0, y: i === n ? 0 : 8, duration: 0.22, ease: "power2.out" }, t);
+        }
+      };
+      const openDoors = (t) => {
+        tl.to("#door-l", { x: -44, duration: 0.22, ease: "power2.inOut" }, t);
+        tl.to("#door-r", { x: 44, duration: 0.22, ease: "power2.inOut" }, t);
+      };
+      const closeDoors = (t) => {
+        tl.to("#door-l", { x: 0, duration: 0.22, ease: "power2.inOut" }, t);
+        tl.to("#door-r", { x: 0, duration: 0.22, ease: "power2.inOut" }, t);
+      };
+
+      // Départ étage 1 : ouverture / fermeture
+      openDoors(0.95);
+      tl.to("#car", { boxShadow: "0 0 54px rgba(34, 211, 238, 0.75)" , duration: 0.25 }, 0.95);
+      closeDoors(1.32);
+      setState(1.32, "up");
+
+      // 1 → 4
+      tl.to("#car", { y: -258, duration: 0.72, ...up }, 1.45);
+      tl.to("#car", { boxShadow: "0 0 44px rgba(56, 189, 248, 0.5)", duration: 0.3 }, 1.45);
+      tl.to(".floor-dot", { backgroundColor: "#22d3ee", boxShadow: "0 0 10px rgba(34,211,238,0.9)", duration: 0.1, stagger: { each: 0.16, from: "end" } }, 1.45);
+      tl.call(() => {}, null, 2.17);
+      setInd(2.02, 4);
+      setState(2.17, "arret");
+      openDoors(2.22);
+      closeDoors(2.58);
+      setState(2.58, "down");
+
+      // 4 → 2
+      tl.to("#car", { y: -86, duration: 0.55, ...down }, 2.7);
+      tl.to("#ind4", { opacity: 0, y: -8, duration: 0.18 }, 2.72);
+      setInd(3.1, 2);
+      setState(3.25, "arret");
+      openDoors(3.3);
+      closeDoors(3.62);
+      setState(3.62, "up");
+
+      // 2 → 5
+      tl.to("#car", { y: -344, duration: 0.75, ...up }, 3.74);
+      tl.to("#ind2", { opacity: 0, y: 8, duration: 0.18 }, 3.76);
+      setInd(4.36, 5);
+      setState(4.49, "arret");
+      openDoors(4.54);
+      tl.to("#car", { boxShadow: "0 0 60px rgba(34, 211, 238, 0.8)", duration: 0.3 }, 4.54);
+
+      // Flottement discret du badge
+      tl.from("#badge", { opacity: 0, scale: 0.5, duration: 0.45, ease: "back.out(2)" }, 1.35);
+      tl.to("#badge", { y: -10, duration: 1.15, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.9);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

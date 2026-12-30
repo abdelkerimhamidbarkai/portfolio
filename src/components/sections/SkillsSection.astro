@@ -1,0 +1,128 @@
+---
+import SectionHeading from "../SectionHeading.astro";
+import Icon from "../Icon.astro";
+import VideoLoop from "../VideoLoop.astro";
+import { getContent } from "@/data/content";
+import { href, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  /** Page dédiée : barres de niveau + section "en apprentissage". */
+  detailed?: boolean;
+  /** Lecture automatique des clips quand visibles (page dédiée), sinon au survol. */
+  autoplay?: boolean;
+}
+const { lang, detailed = false, autoplay = false } = Astro.props;
+const tr = t(lang);
+const { skillCategories, learning } = getContent(lang);
+---
+
+<section class="section relative overflow-hidden border-y border-line bg-surface/30">
+  <div class="bg-glow -right-20 top-24 h-80 w-80 bg-blue-500/20" aria-hidden="true"></div>
+  <div class="container-page relative">
+    {
+      detailed ? (
+        <div class="mx-auto max-w-2xl text-center" data-reveal>
+          <p class="eyebrow justify-center">{tr.sections.skills.eyebrow}</p>
+          <h2 class="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            {tr.sections.skills.title}
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+            {tr.sections.skills.description}
+          </p>
+        </div>
+      ) : (
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" data-reveal>
+          <SectionHeading
+            eyebrow={tr.sections.skills.eyebrow}
+            title={tr.sections.skills.title}
+            description={tr.sections.skills.description}
+          />
+          <a href={href("skills", lang)} class="link-arrow shrink-0">
+            {tr.common.allSkills}
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+      )
+    }
+
+    <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        skillCategories.map((cat, index) => (
+          <article
+            class="card group flex h-full flex-col overflow-hidden"
+            data-reveal
+            data-hover-video={autoplay ? undefined : ""}
+            style={`--reveal-delay:${index * 90}ms`}
+          >
+            <div class="relative aspect-[4/3] overflow-hidden bg-[#0b1322]">
+              <VideoLoop
+                src={cat.clip}
+                autoplay={autoplay}
+                hover={!autoplay}
+                class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"></div>
+              <div class="absolute inset-x-4 bottom-4 flex items-center gap-3">
+                <span
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-cyan-200 backdrop-blur"
+                  aria-hidden="true"
+                >
+                  <Icon name={cat.icon} size={20} />
+                </span>
+                <h3 class="text-lg font-bold text-white">{cat.title}</h3>
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col p-5 sm:p-6">
+              <p class="text-sm leading-relaxed text-muted">{cat.summary}</p>
+
+              {detailed ? (
+                <ul class="mt-5 space-y-3.5">
+                  {cat.skills.map((skill) => (
+                    <li>
+                      <div class="flex items-center justify-between gap-3 text-sm">
+                        <span class="font-medium text-ink">{skill.name}</span>
+                        <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted">
+                          {skill.label}
+                        </span>
+                      </div>
+                      <div class="skill-bar mt-1.5" role="presentation">
+                        <span style={`width:${skill.level}%`}></span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul class="mt-4 flex flex-wrap gap-1.5">
+                  {cat.skills.map((skill) => (
+                    <li class="chip">{skill.name}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    {
+      detailed && (
+        <div class="card mt-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" data-reveal>
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-cyan-500/25 bg-cyan-500/10 text-accent-2" aria-hidden="true">
+              <Icon name="sparkles" size={20} />
+            </span>
+            <h3 class="font-display text-lg font-bold text-ink">{tr.pages.skillsLearningTitle}</h3>
+          </div>
+          <ul class="flex flex-wrap gap-2">
+            {learning.map((item) => (
+              <li class="chip">{item}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>

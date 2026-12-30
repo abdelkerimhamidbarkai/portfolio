@@ -1,0 +1,216 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import Icon from "@/components/Icon.astro";
+import { asset, routes, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+import { getContent } from "@/data/content";
+import { site, socials } from "@/data/site";
+import { getProjects } from "@/lib/content";
+
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const p = tr.pages.cv;
+const cv = tr.cv;
+const { skillCategories, timeline } = getContent(lang);
+const projects = await getProjects(lang);
+
+const title = `${p.title} — ${site.name}`;
+const pdfHref = asset(site.cv[lang]);
+const available = projects;
+---
+
+<BaseLayout title={title} description={p.description} lang={lang} path={routes.cv[lang]}>
+  <div class="no-print">
+    <PageHeader eyebrow={p.eyebrow} title={p.title} description={p.description}>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href={pdfHref} class="btn btn-primary" download>
+          <Icon name="download" size={16} />
+          {lang === "fr" ? p.downloadFr : p.downloadEn}
+        </a>
+        <a
+          href={asset(site.cv[lang === "fr" ? "en" : "fr"])}
+          class="btn btn-outline"
+          download
+        >
+          <Icon name="file-text" size={16} />
+          {lang === "fr" ? p.downloadEn : p.downloadFr}
+        </a>
+        <button type="button" class="btn btn-outline" data-print>
+          <Icon name="printer" size={16} />
+          {p.print}
+        </button>
+      </div>
+    </PageHeader>
+  </div>
+
+  <!-- CV imprimable -->
+  <section class="section relative overflow-hidden print:py-0!">
+    <div class="container-page relative">
+      <div class="mx-auto max-w-4xl rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-blue-950/5 sm:p-10 print:border-0 print:bg-white print:p-0 print:shadow-none">
+        <!-- En-tête CV -->
+        <header class="flex flex-col gap-6 border-b border-line pb-7 sm:flex-row sm:items-center">
+          <img
+            src={asset("media/profile-640.webp")}
+            alt=""
+            width="96"
+            height="96"
+            class="h-24 w-24 rounded-2xl border border-line object-cover object-center"
+            loading="eager"
+          />
+          <div class="min-w-0 flex-1">
+            <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">{site.name}</h2>
+            <p class="mt-1 font-medium text-accent">{tr.meta.jobTitle}</p>
+            <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
+              <li class="inline-flex items-center gap-1.5">
+                <Icon name="mail" size={14} class="text-accent" />
+                <a href={`mailto:${site.email}`} class="hover:text-accent">{site.email}</a>
+              </li>
+              <li class="inline-flex items-center gap-1.5">
+                <Icon name="github" size={14} class="text-accent" />
+                <a href={site.github} class="hover:text-accent">{site.githubUser}</a>
+              </li>
+              <li class="inline-flex items-center gap-1.5">
+                <Icon name="globe" size={14} class="text-accent" />
+                <span>{lang === "fr" ? "Français · Anglais" : "French · English"}</span>
+              </li>
+            </ul>
+          </div>
+        </header>
+
+        <div class="mt-7 grid gap-8 md:grid-cols-[1.55fr_0.85fr]">
+          <!-- Colonne principale -->
+          <div class="space-y-8">
+            <section>
+              <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">{cv.profile}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-muted">{tr.about.p1}</p>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{tr.about.p3}</p>
+            </section>
+
+            <section>
+              <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">{cv.education}</h3>
+              <ul class="mt-3 space-y-4">
+                {
+                  cv.educationItems.map((item) => (
+                    <li class="border-l-2 border-blue-500/40 pl-4">
+                      <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+                        <span class="chip">{item.period}</span>
+                        <span>{item.place}</span>
+                      </div>
+                      <p class="mt-1 font-display text-base font-bold text-ink">{item.title}</p>
+                      <p class="mt-0.5 text-sm leading-relaxed text-muted">{item.text}</p>
+                    </li>
+                  ))
+                }
+              </ul>
+            </section>
+
+            <section>
+              <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">{cv.projects}</h3>
+              <ul class="mt-3 space-y-4">
+                {
+                  available.map((entry) => {
+                    const d = entry.data;
+                    return (
+                      <li>
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                          <p class="font-display text-base font-bold text-ink">{d.title}</p>
+                          <span class="font-mono text-xs text-muted">{d.year}</span>
+                        </div>
+                        <p class="mt-0.5 text-sm leading-relaxed text-muted">{d.summary}</p>
+                        <p class="mt-1 font-mono text-[0.7rem] uppercase tracking-wider text-accent">
+                          {d.tools.join(" · ")}
+                        </p>
+                      </li>
+                    );
+                  })
+                }
+              </ul>
+            </section>
+
+            <section class="print:hidden">
+              <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">{cv.education} — {tr.nav.experience}</h3>
+              <ol class="mt-3 space-y-3">
+                {
+                  timeline.map((item) => (
+                    <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+                      <span class="font-mono text-xs text-muted">{item.period}</span>
+                      <span class="font-medium text-ink">{item.title}</span>
+                      <span class="text-muted">· {item.place}</span>
+                    </li>
+                  ))
+                }
+              </ol>
+            </section>
+          </div>
+
+          <!-- Colonne latérale -->
+          <div class="space-y-8">
+            <section>
+              <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">{cv.skills}</h3>
+              <div class="mt-3 space-y-4">
+                {
+                  skillCategories.map((cat) => (
+                    <div>
+                      <p class="text-sm font-semibold text-ink">{cat.title}</p>
+                      <div class="mt-2 flex flex-wrap gap-1.5">
+                        {cat.skills.map((skill) => (
+                          <span class="chip">{skill.name}</span>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                }
+              </div>
+            </section>
+
+            <section>
+              <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">{cv.languages}</h3>
+              <ul class="mt-3 space-y-2 text-sm">
+                {
+                  cv.languageItems.map((item) => (
+                    <li class="flex items-center justify-between gap-3">
+                      <span class="font-medium text-ink">{item.name}</span>
+                      <span class="font-mono text-xs text-muted">{item.level}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </section>
+
+            <section>
+              <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">{cv.interests}</h3>
+              <ul class="mt-3 flex flex-wrap gap-1.5">
+                {cv.interestItems.map((item) => <li class="chip">{item}</li>)}
+              </ul>
+            </section>
+
+            <section>
+              <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">{cv.contact}</h3>
+              <ul class="mt-3 space-y-2 text-sm">
+                {
+                  socials.map((s) => (
+                    <li class="flex items-center gap-2">
+                      <Icon name={s.icon} size={15} class="shrink-0 text-accent" />
+                      <a href={s.url} class="break-all text-muted hover:text-accent">{s.label}</a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-print]").forEach((btn) => {
+    btn.addEventListener("click", () => window.print());
+  });
+</script>

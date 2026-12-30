@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>Compétence — Cybersécurité &amp; réseaux</title>
+    <link rel="stylesheet" href="assets/base.css" />
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div id="scene-security" class="scene clip" data-start="0" data-duration="6" data-track-index="0">
+        <div class="grid-bg"></div>
+        <div class="glow" style="left: 720px; top: 80px; width: 520px; height: 520px; background: rgba(37, 99, 235, 0.32)"></div>
+        <div class="glow" style="left: -120px; top: 400px; width: 420px; height: 420px; background: rgba(34, 211, 238, 0.18)"></div>
+
+        <p class="eyebrow" id="eyebrow" style="position: absolute; left: 62px; top: 44px">Skill 03 · Cybersécurité &amp; réseaux</p>
+
+        <!-- Capture Wireshark -->
+        <div id="capture" class="panel" style="position: absolute; left: 56px; top: 104px; width: 552px; height: 420px; overflow: hidden">
+          <div class="window-bar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <span class="window-title">Wireshark · eth0 · capture en direct</span>
+            <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--rose)">
+              <span class="rec-dot" style="width: 7px; height: 7px; border-radius: 50%; background: #fb7185; display: inline-block"></span>REC
+            </span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: rgba(4, 10, 20, 0.55)">
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--emerald)">⏵</span>
+            <div style="flex: 1; height: 26px; border-radius: 7px; border: 1px solid rgba(52, 211, 153, 0.45); background: rgba(5, 150, 105, 0.12); display: flex; align-items: center; padding: 0 10px; font-family: var(--font-mono); font-size: 11.5px; color: #a7f3d0">
+              tcp.port == 443
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px">Apply</span>
+          </div>
+          <div style="display: flex; gap: 8px; padding: 7px 16px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #6f86a8">
+            <span style="width: 26px">N°</span>
+            <span style="width: 58px">Temps</span>
+            <span style="width: 106px">Source</span>
+            <span style="width: 106px">Destination</span>
+            <span style="width: 54px">Proto</span>
+            <span style="flex: 1">Info</span>
+          </div>
+          <div style="padding: 4px 12px">
+            <div class="pkt" style="display: flex; align-items: center; gap: 8px; height: 31px; padding: 0 4px; border-radius: 7px; font-family: var(--font-mono); font-size: 10.5px; color: #c7d8f2">
+              <span style="width: 22px; color: #6781a5">1</span><span style="width: 58px; color: #8ba2c2">0.000000</span><span style="width: 106px">192.168.1.24</span><span style="width: 106px">142.250.75.14</span><span class="badge tcp" style="width: 54px; justify-content: center; padding: 3px 0">TCP</span><span style="flex: 1">[SYN] seq=0</span>
+            </div>
+            <div class="pkt" style="display: flex; align-items: center; gap: 8px; height: 31px; padding: 0 4px; border-radius: 7px; font-family: var(--font-mono); font-size: 10.5px; color: #c7d8f2">
+              <span style="width: 22px; color: #6781a5">2</span><span style="width: 58px; color: #8ba2c2">0.000042</span><span style="width: 106px">192.168.1.1</span><span style="width: 106px">192.168.1.24</span><span class="badge dns" style="width: 54px; justify-content: center; padding: 3px 0">DNS</span><span style="flex: 1">Standard query A</span>
+            </div>
+            <div class="pkt" style="display: flex; align-items: center; gap: 8px; height: 31px; padding: 0 4px; border-radius: 7px; font-family: var(--font-mono); font-size: 10.5px; color: #c7d8f2">
+              <span style="width: 22px; color: #6781a5">3</span><span style="width: 58px; color: #8ba2c2">0.021300</span><span style="width: 106px">142.250.75.14</span><span style="width: 106px">192.168.1.24</span><span class="badge tcp" style="width: 54px; justify-content: center; padding: 3px 0">TCP</span><span style="flex: 1">[SYN, ACK] seq=0</span>
+            </div>
+            <div class="pkt selected" style="display: flex; align-items: center; gap: 8px; height: 31px; padding: 0 4px; border-radius: 7px; font-family: var(--font-mono); font-size: 10.5px; color: #e6f6ff; background: rgba(34, 211, 238, 0.13); box-shadow: inset 2px 0 0 #22d3ee">
+              <span style="width: 22px; color: #6781a5">4</span><span style="width: 58px; color: #8ba2c2">0.021480</span><span style="width: 106px">192.168.1.24</span><span style="width: 106px">142.250.75.14</span><span class="badge tls" style="width: 54px; justify-content: center; padding: 3px 0">TLS</span><span style="flex: 1">Client Hello · SNI</span>
+            </div>
+            <div class="pkt" style="display: flex; align-items: center; gap: 8px; height: 31px; padding: 0 4px; border-radius: 7px; font-family: var(--font-mono); font-size: 10.5px; color: #c7d8f2">
+              <span style="width: 22px; color: #6781a5">5</span><span style="width: 58px; color: #8ba2c2">0.064820</span><span style="width: 106px">142.250.75.14</span><span style="width: 106px">192.168.1.24</span><span class="badge tls" style="width: 54px; justify-content: center; padding: 3px 0">TLS</span><span style="flex: 1">Server Hello</span>
+            </div>
+            <div class="pkt" style="display: flex; align-items: center; gap: 8px; height: 31px; padding: 0 4px; border-radius: 7px; font-family: var(--font-mono); font-size: 10.5px; color: #c7d8f2">
+              <span style="width: 22px; color: #6781a5">6</span><span style="width: 58px; color: #8ba2c2">0.128400</span><span style="width: 106px">192.168.1.24</span><span style="width: 106px">142.250.75.14</span><span class="badge tls" style="width: 54px; justify-content: center; padding: 3px 0">TLS</span><span style="flex: 1">Application Data</span>
+            </div>
+            <div class="pkt" style="display: flex; align-items: center; gap: 8px; height: 31px; padding: 0 4px; border-radius: 7px; font-family: var(--font-mono); font-size: 10.5px; color: #c7d8f2">
+              <span style="width: 22px; color: #6781a5">7</span><span style="width: 58px; color: #8ba2c2">0.301250</span><span style="width: 106px">192.168.1.24</span><span style="width: 106px">192.168.1.1</span><span class="badge dns" style="width: 54px; justify-content: center; padding: 3px 0">DNS</span><span style="flex: 1">Standard query AAAA</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphe réseau -->
+        <div id="graph" style="position: absolute; inset: 0">
+          <svg width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; inset: 0">
+            <defs>
+              <linearGradient id="link" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.25" />
+              </linearGradient>
+              <radialGradient id="shieldFill" cx="50%" cy="32%" r="75%">
+                <stop offset="0%" stop-color="#1d4ed8" />
+                <stop offset="55%" stop-color="#0c2a52" />
+                <stop offset="100%" stop-color="#071a33" />
+              </radialGradient>
+              <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="8" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <g stroke="url(#link)" stroke-width="1.6" fill="none" stroke-dasharray="5 7">
+              <line class="link" x1="934" y1="320" x2="704" y2="184" />
+              <line class="link" x1="934" y1="320" x2="1138" y2="164" />
+              <line class="link" x1="934" y1="320" x2="1102" y2="478" />
+              <line class="link" x1="934" y1="320" x2="728" y2="482" />
+              <line class="link" x1="934" y1="320" x2="694" y2="342" />
+              <line class="link" x1="934" y1="320" x2="1138" y2="312" />
+            </g>
+          </svg>
+
+          <!-- Anneaux du bouclier -->
+          <div id="sec-ring1" style="position: absolute; left: 806px; top: 192px; width: 256px; height: 256px; border-radius: 50%; border: 1px dashed rgba(125, 211, 252, 0.35)"></div>
+          <div id="sec-ring2" style="position: absolute; left: 758px; top: 144px; width: 352px; height: 352px; border-radius: 50%; border: 1px solid rgba(129, 140, 248, 0.18)"></div>
+
+          <!-- Bouclier -->
+          <div id="shield" style="position: absolute; left: 849px; top: 220px; width: 170px; height: 196px; filter: drop-shadow(0 0 34px rgba(56, 189, 248, 0.4))">
+            <svg width="170" height="196" viewBox="0 0 150 170">
+              <defs>
+                <linearGradient id="shieldStroke" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#bae6fd" />
+                  <stop offset="55%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#818cf8" />
+                </linearGradient>
+                <clipPath id="shieldClip">
+                  <path d="M75 6 L134 27 V82 C134 120 110 148 75 164 C40 148 16 120 16 82 V27 Z" />
+                </clipPath>
+              </defs>
+              <path d="M75 6 L134 27 V82 C134 120 110 148 75 164 C40 148 16 120 16 82 V27 Z" fill="url(#shieldFill)" stroke="url(#shieldStroke)" stroke-width="3" />
+              <g clip-path="url(#shieldClip)">
+                <path d="M16 100 L134 58 V110 L16 152 Z" fill="rgba(56,189,248,0.10)" />
+              </g>
+              <rect id="lock-body" x="55" y="76" width="40" height="32" rx="7" fill="#0b2a4d" stroke="#7dd3fc" stroke-width="2.5" />
+              <path id="lock-arc" d="M62 76 V66 C62 56 70 50 75 50 C80 50 88 56 88 66 V76" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="75" cy="90" r="4.5" fill="#e0f2fe" />
+              <rect x="73.4" y="91" width="3.2" height="9" rx="1.6" fill="#e0f2fe" />
+            </svg>
+          </div>
+
+          <!-- Paquets -->
+          <div class="packet" style="position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #67e8f9; box-shadow: 0 0 14px 3px rgba(34, 211, 238, 0.85); z-index: 5"></div>
+          <div class="packet" style="position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #6ee7b7; box-shadow: 0 0 14px 3px rgba(52, 211, 153, 0.85); z-index: 5"></div>
+          <div class="packet" style="position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #93c5fd; box-shadow: 0 0 14px 3px rgba(96, 165, 250, 0.85); z-index: 5"></div>
+          <div class="packet" style="position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #67e8f9; box-shadow: 0 0 14px 3px rgba(34, 211, 238, 0.85); z-index: 5"></div>
+          <div class="packet" style="position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fcd34d; box-shadow: 0 0 14px 3px rgba(251, 191, 36, 0.85); z-index: 5"></div>
+
+          <!-- Nœuds -->
+          <div class="node chip" id="n1" style="position: absolute; left: 652px; top: 146px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #38bdf8"></span>Client</div>
+          <div class="node chip" id="n2" style="position: absolute; left: 1110px; top: 114px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #818cf8"></span>Passerelle</div>
+          <div class="node chip" id="n3" style="position: absolute; left: 1084px; top: 500px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #34d399"></span>Serveur web</div>
+          <div class="node chip" id="n4" style="position: absolute; left: 676px; top: 504px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #22d3ee"></span>DNS</div>
+          <div class="node chip" id="n5" style="position: absolute; left: 630px; top: 342px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #fbbf24"></span>Routeur</div>
+          <div class="node chip" id="n6" style="position: absolute; left: 1128px; top: 296px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #fb7185"></span>Internet</div>
+
+          <!-- Statut -->
+          <div id="status" class="chip cyan" style="position: absolute; left: 893px; top: 446px; font-size: 11px; padding: 5px 12px">TLS 1.3 · chiffré ✓</div>
+        </div>
+
+        <div class="vignette"></div>
+        <div class="watermark"><b>AH</b> Portfolio · 2025</div>
+        <div id="fade" class="fade" style="opacity: 1"></div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+      tl.to("#fade", { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 0);
+      tl.to("#fade", { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 5.55);
+
+      tl.from("#eyebrow", { opacity: 0, x: -24, duration: 0.5 }, 0.15);
+
+      // Capture
+      tl.from("#capture", { opacity: 0, y: 40, scale: 0.95, duration: 0.7 }, 0.2);
+      tl.from(".pkt", { opacity: 0, x: -18, stagger: 0.14, duration: 0.35, ease: "power2.out" }, 0.7);
+      tl.fromTo(".rec-dot", { opacity: 0.2 }, { opacity: 1, duration: 0.4, repeat: 8, yoyo: true, ease: "steps(1)" }, 0.7);
+
+      // Graphe
+      tl.from(".link", { opacity: 0, duration: 0.5, stagger: 0.08 }, 0.6);
+      tl.from(["#sec-ring1", "#sec-ring2"], { opacity: 0, scale: 0.7, duration: 0.7, transformOrigin: "50% 50%" }, 0.55);
+      tl.from("#shield", { opacity: 0, scale: 0.5, y: 16, duration: 0.75, ease: "back.out(1.7)" }, 0.7);
+      tl.from(".node", { opacity: 0, scale: 0.6, duration: 0.45, stagger: 0.08, ease: "back.out(2)" }, 1.0);
+      tl.from("#status", { opacity: 0, y: 10, duration: 0.45 }, 1.8);
+
+      tl.to("#sec-ring1", { rotate: 360, duration: 5.3, ease: "none", transformOrigin: "50% 50%" }, 0.6);
+      tl.to("#sec-ring2", { rotate: -360, duration: 5.3, ease: "none", transformOrigin: "50% 50%" }, 0.6);
+
+      // Pulsation du bouclier
+      tl.to("#shield", { scale: 1.05, duration: 0.9, repeat: 3, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.6);
+      tl.to("#lock-body", { opacity: 0.65, duration: 0.7, repeat: 4, yoyo: true, ease: "sine.inOut" }, 1.8);
+
+      // Paquets le long des liaisons
+      gsap.set(".packet", { opacity: 0 });
+      const packets = gsap.utils.toArray(".packet");
+      const paths = [
+        { from: { x: 704, y: 184 }, to: { x: 884, y: 292 }, start: 1.0, dur: 1.05 },
+        { from: { x: 1138, y: 164 }, to: { x: 984, y: 274 }, start: 1.25, dur: 1.0 },
+        { from: { x: 938, y: 344 }, to: { x: 1096, y: 468 }, start: 1.5, dur: 0.95 },
+        { from: { x: 728, y: 482 }, to: { x: 890, y: 356 }, start: 1.7, dur: 0.9 },
+        { from: { x: 694, y: 342 }, to: { x: 866, y: 326 }, start: 1.9, dur: 0.82 },
+      ];
+      paths.forEach((p, i) => {
+        tl.fromTo(
+          packets[i],
+          { x: p.from.x, y: p.from.y, opacity: 0 },
+          { x: p.to.x, y: p.to.y, opacity: 1, duration: p.dur, repeat: 3, ease: "power1.inOut", immediateRender: false },
+          p.start,
+        );
+      });
+
+      // Flottement
+      tl.to("#capture", { y: -6, duration: 1.35, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.8);
+      tl.to("#n1", { y: -7, duration: 1.25, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.85);
+      tl.to("#n2", { y: 7, duration: 1.3, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.95);
+      tl.to("#n3", { y: -6, duration: 1.2, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 2.0);
+      tl.to("#n4", { y: 8, duration: 1.1, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.9);
+      tl.to("#n6", { y: -6, duration: 1.25, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 2.05);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

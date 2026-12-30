@@ -1,0 +1,58 @@
+---
+import { media } from "@/data/media";
+
+interface Props {
+  /** Clé média (ex. "hero", "skills/web", "projects/jeu-video-3d-sdl2"). */
+  src: string;
+  /** Texte alternatif du poster (fallback). */
+  alt?: string;
+  /** Lecture automatique quand visible (sinon poster seul, ou lecture au survol si data-hover). */
+  autoplay?: boolean;
+  /** Classes du conteneur <video>. */
+  class?: string;
+  /** Classes de l'image poster statique (mouvement réduit). */
+  imgClass?: string;
+  /** Le parent gère la lecture au survol via [data-hover-video]. */
+  hover?: boolean;
+  sizes?: string;
+  eager?: boolean;
+}
+
+const {
+  src,
+  alt = "",
+  autoplay = false,
+  class: className = "h-full w-full object-cover",
+  imgClass,
+  hover = false,
+  eager = false,
+} = Astro.props;
+
+const m = media(src);
+const staticClass = imgClass ?? className;
+const preload = eager ? "auto" : hover ? "none" : "metadata";
+---
+
+<video
+  class:list={["motion-media", className]}
+  muted
+  loop
+  playsinline
+  preload={preload}
+  poster={m.poster}
+  autoplay={autoplay}
+  data-autoplay-inview={autoplay ? "" : undefined}
+  aria-hidden={alt ? undefined : "true"}
+  aria-label={alt || undefined}
+  tabindex="-1"
+>
+  <source src={m.webm} type="video/webm" />
+  <source src={m.mp4} type="video/mp4" />
+</video>
+<img
+  src={m.poster}
+  alt={alt}
+  class:list={["static-media", staticClass]}
+  loading={eager ? "eager" : "lazy"}
+  decoding="async"
+/>

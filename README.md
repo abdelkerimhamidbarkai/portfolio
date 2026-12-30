@@ -1,0 +1,267 @@
+# Portfolio — Abdelkerim Hamid Barkai
+
+Site portfolio bilingue **FR / EN** d'Abdelkerim Hamid Barkai : étudiant en informatique, développeur web et passionné de cybersécurité.
+
+- 🌐 **En ligne** : <https://abdelkerimhamidbarkai-droid.github.io/portfolio/>
+- 🇫🇷 Version française à la racine (`/portfolio/`)
+- 🇬🇧 Version anglaise sous `/portfolio/en/`
+
+Stack : [Astro 6](https://astro.build) + Tailwind CSS 4 + React (îlots Three.js) + MDX, avec des médias générés par [Remotion](https://www.remotion.dev) (boucle du hero) et [HyperFrames](https://hyperframes.dev) (animations des compétences, projets, articles et 404).
+
+---
+
+## Démarrage rapide
+
+Prérequis : **Node.js 22** et npm (npm ≥ 10.8.2 est supporté par Astro 7 ; ce projet épingle Astro 6 + Vite 7 pour rester compatible avec Node 22 / npm 9).
+
+```bash
+npm install          # installe les dépendances
+cp .env.example .env # facultatif : clé Web3Forms (voir « Formulaire de contact »)
+npm run dev          # serveur de développement → http://localhost:4321/portfolio/
+npm run build        # build de production dans dist/
+npm run preview      # prévisualise dist/ → http://localhost:4321/portfolio/
+npm run check        # vérifie les types (astro check)
+```
+
+> Le site est servi sous le chemin `/portfolio/` (GitHub Pages). En développement, ouvrez donc `http://localhost:4321/portfolio/`.
+
+---
+
+## Structure du projet
+
+```
+portfolio/
+├── astro.config.mjs          # config Astro : site/base, i18n fr/en, sitemap, Tailwind, alias @
+├── src/
+│   ├── pages/                # routes FR (racine) et EN (src/pages/en/**), 404, robots.txt
+│   ├── views/                # vues de pages partagées FR/EN (Astro)
+│   ├── components/           # Header, Footer, Hero, Hero3D (Three.js), ContactForm, VideoLoop…
+│   │   └── sections/         # sections de la page d'accueil
+│   ├── layouts/BaseLayout.astro  # <head>, SEO, hreflang, Open Graph, JSON-LD, thème
+│   ├── content/
+│   │   ├── projects/{fr,en}/*.mdx  # 3 projets (contenu MDX bilingue)
+│   │   └── blog/{fr,en}/*.mdx      # 3 articles (contenu MDX bilingue)
+│   ├── data/
+│   │   ├── site.ts           # identité, coordonnées, réseaux (source unique)
+│   │   ├── content.ts        # services, compétences, parcours, valeurs FR/EN
+│   │   └── media.ts          # résolution des clés médias
+│   ├── i18n/
+│   │   ├── ui.ts             # tous les textes d'interface FR/EN
+│   │   └── routes.ts         # routage centralisé (BASE, href, asset, switchLangHref…)
+│   ├── lib/                  # helpers de collections (projets, articles)
+│   ├── scripts/main.ts       # thème, menu, reveals, Web3Forms, GSAP, vidéos
+│   ├── styles/global.css     # design system (tokens clair/sombre, composants, prose, print)
+│   └── assets/profile.png    # photo d'origine
+├── public/
+│   ├── media/                # vidéos (mp4/webm), posters, stills, photos optimisées
+│   ├── cv/                   # CV PDF FR / EN
+│   ├── og/og-default.jpg     # image Open Graph 1200×630
+│   ├── favicon.svg, apple-touch-icon.png
+├── media-src/
+│   ├── remotion/             # composition Remotion du hero (HeroBg)
+│   ├── hyperframes/          # 10 compositions HyperFrames (skills, projects, blog, 404)
+│   ├── cv/                   # gabarits HTML des CV PDF
+│   ├── og/og.html            # gabarit HTML de l'image Open Graph
+│   └── favicon/apple.html    # gabarit de l'icône Apple
+├── scripts/
+│   ├── render-media.sh       # rend + encode les vidéos (mp4, webm, posters, stills)
+│   ├── sync-hf-assets.sh     # copie GSAP/polices/base.css dans chaque clip HyperFrames
+│   ├── render-cv.sh          # génère les CV PDF FR/EN
+│   └── render-og.sh          # génère l'image OG et l'icône Apple
+└── .github/workflows/deploy.yml  # déploiement automatique sur GitHub Pages
+```
+
+---
+
+## Où éditer les contenus
+
+| Ce que vous voulez changer | Fichier |
+| --- | --- |
+| Nom, e-mail, réseaux, URL, chemins CV / OG | `src/data/site.ts` |
+| Services, compétences (niveaux), parcours, valeurs, statistiques | `src/data/content.ts` |
+| Textes d'interface (navigation, boutons, titres de sections…) | `src/i18n/ui.ts` (blocs `fr` et `en`) |
+| Bio, « À propos », textes des pages | `src/i18n/ui.ts` (`about`, `pages`, `cv`, `meta`) |
+| Projets | `src/content/projects/fr/*.mdx` et `src/content/projects/en/*.mdx` |
+| Articles de blog | `src/content/blog/fr/*.mdx` et `src/content/blog/en/*.mdx` |
+| Liens du menu / routes | `src/i18n/routes.ts` et `src/components/Header.astro` |
+| Couleurs, thème sombre/clair | `src/styles/global.css` (variables en tête de fichier) |
+
+### Ajouter un projet
+
+1. Créez `src/content/projects/fr/mon-projet.mdx` **et** `src/content/projects/en/mon-projet.mdx` (mêmes slugs).
+2. Frontmatter attendu :
+
+   ```yaml
+   ---
+   title: "Mon projet"
+   summary: "Une phrase de présentation."
+   role: "Développeur"
+   year: "2025"
+   tools: ["C++", "Git"]
+   cover: "projects/mon-projet"   # clé média (public/media/projects/mon-projet.*)
+   repo: null                     # null → « disponible sur demande »
+   live: null                     # URL de démo en ligne (facultatif)
+   featured: true                 # affiché sur la page d'accueil
+   order: 4                       # ordre d'affichage
+   highlights:                    # points clés listés sur la page projet
+     - "Point clé 1"
+     - "Point clé 2"
+   ---
+   ```
+
+3. Ajoutez éventuellement le clip correspondant dans `media-src/hyperframes/projects/mon-projet/index.html`, puis référencez la clé `projects/mon-projet`.
+4. Les pages `/projets/mon-projet/` et `/en/projects/mon-projet/` sont générées automatiquement.
+
+### Ajouter un article
+
+Même principe dans `src/content/blog/{fr,en}/mon-article.mdx` :
+
+```yaml
+---
+title: "Titre de l'article"
+description: "Résumé affiché dans les listes et pour le SEO."
+date: "2026-01-15"            # format ISO (AAAA-MM-JJ)
+tags: ["C++", "POO"]
+cover: "blog/mon-article"     # clé média (public/media/blog/mon-article.*)
+---
+```
+
+> Les 3 projets, 3 articles, la bio, les services et les compétences sont des **contenus d'exemple** rédigés pour lancer le site : remplacez-les par vos contenus réels quand vous le souhaitez.
+
+---
+
+## Médias & animations
+
+Chaque média est stocké dans `public/media/` sous une **clé** :
+
+| Clé | Usage |
+| --- | --- |
+| `hero` | Boucle vidéo du hero (Remotion), fond du hero |
+| `skills/web`, `skills/programming`, `skills/security` | Clips de la section Compétences (aperçus de chaque catégorie) |
+| `projects/<slug>` | Clip + stills `-1/-2/-3.jpg` des pages projet |
+| `blog/<slug>` | Couvertures des articles |
+| `404` | Fond animé de la page 404 |
+
+Pour chaque clé : `<clé>.mp4` (H.264), `<clé>.webm` (VP9), `<clé>-poster.jpg`. Les navigateurs choisissent WebM puis MP4 ; le poster s'affiche avant chargement et en secours. Avec `prefers-reduced-motion: reduce`, les vidéos sont remplacées par l'image poster (aucun mouvement).
+
+### Régénérer les vidéos
+
+Les compositions sources sont dans `media-src/` :
+
+- **Hero** : `media-src/remotion/` (Remotion, composition `HeroBg`, 1280×720, 30 fps, 8 s).
+- **HyperFrames** : `media-src/hyperframes/<clé>/index.html` (10 clips, 1280×720, 30 fps, 6 s) ; le CSS et le design system communs sont dans `media-src/hyperframes/_shared/base.css`.
+
+```bash
+# Tout re-générer (hero + 10 clips) → public/media/
+./scripts/render-media.sh
+
+# Seulement certains clips (réutilise le cache /tmp/hfmedia s'il existe)
+./scripts/render-media.sh skills/security 404
+
+# Forcer un nouveau rendu (ignore le cache)
+FORCE=1 ./scripts/render-media.sh hero
+```
+
+Prérequis pour les rendus :
+
+- **Remotion** et **HyperFrames** installés dans le **projet parent** (ce dossier `portfolio/` ne les liste pas dans ses dépendances pour garder le build léger). Le script s'exécute depuis le dossier parent pour les résoudre (`npx remotion`, `npx hyperframes`).
+- **Google Chrome** (ou Chromium) : par défaut `/usr/bin/google-chrome`. Surchargez avec `HYPERFRAMES_BROWSER_PATH=/chemin/vers/chrome` et `CHROME=/chemin/vers/chrome`.
+- **FFmpeg** avec `libx264`, `libvpx-vp9`, `mjpeg`.
+- Après modification d'une composition HyperFrames, lancez `./scripts/sync-hf-assets.sh` (fait automatiquement par `render-media.sh`) pour recopier GSAP, les polices et `base.css` dans `assets/` du clip, et vérifiez avec `npx hyperframes lint portfolio/media-src/hyperframes/<clé>` (depuis le dossier parent).
+
+Le script `render-media.sh` :
+
+1. rend chaque composition HyperFrames en MP4 brut dans `/tmp/hfmedia/` (cache), ou réutilise `hero.mp4` s'il existe ;
+2. encode `public/media/<clé>.mp4` (H.264, `-crf 22`, `faststart`), `<clé>.webm` (VP9, `-crf 36`) et `<clé>-poster.jpg` (image à 2,5 s) ;
+3. génère les stills `-1.jpg`, `-2.jpg`, `-3.jpg` (à 1,5 s / 3,0 s / 4,6 s) pour les 3 projets.
+
+> Les vidéos et posters déjà générés sont versionnés dans `public/media/` : le déploiement GitHub Pages n'a pas besoin de Remotion/HyperFrames.
+
+### Images
+
+- Photo de profil optimisée : `public/media/profile-640.webp`, `profile-960.webp`, `avatar.webp` (générées depuis `src/assets/profile.png`).
+- Image Open Graph : `public/og/og-default.jpg` — regénérer avec `./scripts/render-og.sh` (Chrome headless + serveur local éphémère). Le gabarit est `media-src/og/og.html`.
+- Icônes : `public/favicon.svg` (monogramme « AH ») et `public/apple-touch-icon.png` — regénérer l'icône Apple avec `./scripts/render-og.sh` (gabarit `media-src/favicon/apple.html`).
+
+---
+
+## Formulaire de contact (Web3Forms)
+
+Le formulaire envoie les messages vers **abdelkerimhamidbarkai@gmail.com** via [Web3Forms](https://web3forms.com).
+
+1. Sur <https://web3forms.com>, créez une clé d'accès pour `abdelkerimhamidbarkai@gmail.com`.
+2. **En local** : copiez `.env.example` en `.env` et renseignez `PUBLIC_WEB3FORMS_KEY=...`.
+3. **Sur GitHub** : *Settings → Secrets and variables → Actions → New repository secret*, nom **`PUBLIC_WEB3FORMS_KEY`**.
+
+Tant que la clé est vide, le formulaire reste visible mais affiche un message indiquant qu'il n'est pas encore configuré (aucun envoi). La clé Web3Forms est une clé publique côté client (elle est de toute façon visible dans le HTML généré).
+
+---
+
+## CV
+
+- PDF : `public/cv/cv-abdelkerim-hamid-barkai-fr.pdf` et `...-en.pdf` (1 page A4 chacun).
+- Page web imprimable : `/cv/` et `/en/cv/` (bouton « Imprimer cette page » → `window.print()` avec styles `@media print`).
+- Régénérer les PDF après modification des textes : éditez `media-src/cv/cv-fr.html` / `cv-en.html` puis :
+
+  ```bash
+  ./scripts/render-cv.sh
+  ```
+
+  (Chrome headless `--print-to-pdf`, serveur local éphémère pour charger polices et photo.)
+
+> Les CV sont **provisoires** : complétez-les avec vos expériences, votre établissement et vos coordonnées exactes.
+
+---
+
+## SEO & accessibilité
+
+- `<title>`, description, canonical, `hreflang` (`fr`, `en`, `x-default`), Open Graph et Twitter Cards sur chaque page (via `src/layouts/BaseLayout.astro`).
+- **JSON-LD** : `Person` + `WebSite` sur les pages principales, `CreativeWork` sur les pages projet, `BlogPosting` sur les articles.
+- `sitemap-index.xml` généré par `@astrojs/sitemap` (FR + EN avec `hreflang`).
+- `robots.txt` généré au build (`src/pages/robots.txt.ts`) à partir de `SITE_URL` / `BASE_PATH`.
+- Thème **sombre par défaut**, bascule clair/sombre mémorisée dans `localStorage` (script inline anti-flash dans `<head>`).
+- Respect de `prefers-reduced-motion` : animations CSS désactivées, vidéos remplacées par leur poster, scène Three.js du hero statique.
+- Transitions de pages via CSS `@view-transition` (navigateurs compatibles).
+- Aucun outil d'analytics n'est installé pour l'instant.
+
+---
+
+## Déploiement sur GitHub Pages
+
+Le workflow `.github/workflows/deploy.yml` construit et publie le site à chaque push sur `main` :
+
+1. `actions/checkout@v4` → `actions/setup-node@v4` (Node 22) → `npm ci`
+2. `npm run check` puis `npm run build` (avec `PUBLIC_WEB3FORMS_KEY`)
+3. `actions/configure-pages@v5` → `upload-pages-artifact@v3` → `deploy-pages@v4`
+
+**À faire une seule fois** dans le dépôt GitHub `abdelkerimhamidbarkai-droid/portfolio` :
+
+- *Settings → Pages → Build and deployment → Source* : **GitHub Actions**.
+
+### Domaine personnalisé
+
+Par défaut : `SITE_URL=https://abdelkerimhamidbarkai-droid.github.io` et `BASE_PATH=/portfolio` (valeurs dans `astro.config.mjs`). Pour un domaine personnalisé (ex. `https://abdelkerim.dev`) :
+
+1. Créez les variables de dépôt `SITE_URL=https://abdelkerim.dev` et `BASE_PATH=/` (*Settings → Secrets and variables → Actions → Variables*).
+2. Ajoutez un fichier `public/CNAME` contenant le domaine, et configurez le DNS (CNAME vers `abdelkerimhamidbarkai-droid.github.io`).
+3. Relancez le workflow (ou poussez un commit) pour régénérer le site, le sitemap et `robots.txt`.
+
+---
+
+## Dépannage
+
+| Problème | Solution |
+| --- | --- |
+| `Missing field tsconfigPaths…` ou conflit Vite au build | Vérifiez que `vite` reste épinglé à **`7.3.8`** dans `devDependencies` et que `@tailwindcss/vite` est en `4.x`. Ne mettez pas Vite 8 à la racine du projet. |
+| `npm ci` échoue sur le lockfile | Relancez `npm install` à la racine de `portfolio/` et committez le `package-lock.json` mis à jour. |
+| Le formulaire n'envoie rien | La clé `PUBLIC_WEB3FORMS_KEY` est vide : configurez `.env` en local et le secret GitHub pour la production. |
+| Un clip HyperFrames ne se rend pas | Depuis le dossier parent : `HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome npx hyperframes lint portfolio/media-src/hyperframes/<clé>` puis `npx hyperframes render portfolio/media-src/hyperframes/<clé> -o /tmp/test.mp4 -w 2`. |
+| Vidéo sans WebM lisible | Re-encodez avec `./scripts/render-media.sh <clé>` (FFmpeg avec `libvpx-vp9`). |
+
+---
+
+## Crédits
+
+- Polices : **Space Grotesk** et **Plus Jakarta Sans** (SIL Open Font License), auto-hébergées via `@fontsource-variable/*`.
+- [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com), [Three.js](https://threejs.org), [GSAP](https://gsap.com), [Remotion](https://www.remotion.dev), [HyperFrames](https://hyperframes.dev), [Web3Forms](https://web3forms.com).
+- Design inspiré de <https://sunil-kublalsingh.onrender.com/> (thème sombre, accents bleu glacier / cyan, animations démonstratives).

@@ -1,0 +1,106 @@
+---
+import Icon from "./Icon.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import LangToggle from "./LangToggle.astro";
+import { activeRouteKey, href, type Lang, type RouteKey } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+import { site } from "@/data/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const active = activeRouteKey(Astro.url.pathname, lang);
+
+const navItems: { key: RouteKey; label: string }[] = [
+  { key: "about", label: tr.nav.about },
+  { key: "projects", label: tr.nav.projects },
+  { key: "services", label: tr.nav.services },
+  { key: "skills", label: tr.nav.skills },
+  { key: "experience", label: tr.nav.experience },
+  { key: "blog", label: tr.nav.blog },
+  { key: "contact", label: tr.nav.contact },
+  { key: "cv", label: tr.nav.cv },
+];
+
+const mobileItems: { key: RouteKey; label: string }[] = [
+  { key: "home", label: tr.nav.home },
+  ...navItems,
+];
+
+const subtitle = lang === "fr" ? "Étudiant en informatique" : "Computer science student";
+---
+
+<header class="site-header sticky top-0 z-50 border-b border-line/70 bg-bg/80 backdrop-blur-xl transition-[box-shadow,border-color]">
+  <div class="container-page flex h-16 items-center justify-between gap-3">
+    <!-- Logo -->
+    <a href={href("home", lang)} class="group flex shrink-0 items-center gap-2.5" aria-label={`${site.name} — ${tr.nav.home}`}>
+      <span
+        class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 font-display text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition group-hover:scale-105"
+      >
+        {site.initials}
+      </span>
+      <span class="hidden flex-col leading-tight sm:flex">
+        <span class="font-display text-[0.92rem] font-bold tracking-tight text-ink">{site.name}</span>
+        <span class="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-muted">{subtitle}</span>
+      </span>
+    </a>
+
+    <!-- Navigation desktop -->
+    <nav aria-label={lang === "fr" ? "Navigation principale" : "Main navigation"} class="hidden items-center gap-x-3.5 xl:gap-x-5 lg:flex">
+      {
+        navItems.map((item) => (
+          <a
+            href={href(item.key, lang)}
+            class:list={["nav-link", item.key === "cv" && "font-semibold text-accent!"]}
+            aria-current={active === item.key ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Actions -->
+    <div class="flex shrink-0 items-center gap-1.5">
+      <LangToggle lang={lang} />
+      <ThemeToggle labelLight={tr.common.switchToLight} labelDark={tr.common.switchToDark} />
+      <button
+        type="button"
+        data-menu-toggle
+        data-label-open={tr.nav.menu}
+        data-label-close={tr.nav.closeMenu}
+        aria-label={tr.nav.menu}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-accent lg:hidden"
+      >
+        <Icon name="menu" size={18} class="menu-icon-open" />
+        <Icon name="x" size={18} class="menu-icon-close" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu mobile -->
+  <div id="mobile-menu" class="hidden border-t border-line bg-bg/95 backdrop-blur-xl lg:hidden">
+    <nav class="container-page flex flex-col gap-1 py-4" aria-label={lang === "fr" ? "Navigation mobile" : "Mobile navigation"}>
+      {
+        mobileItems.map((item) => (
+          <a
+            href={href(item.key, lang)}
+            class:list={[
+              "rounded-xl px-3 py-2.5 text-[0.95rem] font-medium transition",
+              active === item.key
+                ? "bg-surface-2 text-accent"
+                : "text-muted hover:bg-surface-2 hover:text-ink",
+            ]}
+            aria-current={active === item.key ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>

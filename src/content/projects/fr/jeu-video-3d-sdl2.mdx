@@ -1,0 +1,35 @@
+---
+title: "Jeu vidéo 3D en C avec SDL2"
+summary: "Un jeu vidéo 3D développé entièrement en C avec la bibliothèque SDL2 : rendu logiciel, boucle de jeu et gestion des entrées."
+role: "Développeur C / graphismes"
+year: "2025"
+tools: ["C", "SDL2", "Makefile", "Git"]
+cover: "projects/jeu-video-3d-sdl2"
+repo: null
+live: null
+featured: true
+order: 1
+highlights:
+  - "Projection et rendu 3D entièrement gérés à la main, sans moteur externe"
+  - "Boucle de jeu stable et cadencée, indépendante du nombre d'images"
+  - "Gestion des entrées clavier et des déplacements dans un environnement 3D"
+---
+
+## Contexte
+
+Ce projet est né de l'envie de comprendre ce qui se cache derrière un moteur de jeu. Plutôt que d'utiliser un framework tout fait, j'ai choisi de construire un petit jeu 3D **en C, avec seulement SDL2** pour l'affichage, les événements et le son.
+
+## Ce que j'ai réalisé
+
+- **Moteur de rendu logiciel** : conversion des coordonnées 3D vers l'écran (projection perspective), gestion de la profondeur et dessin des polygones.
+- **Boucle de jeu** : mise à jour de la logique à pas fixe, gestion du temps écoulé et limitation des images par seconde.
+- **Déplacements** : contrôles clavier pour se déplacer et orienter la caméra dans la scène.
+- **Organisation du code** : séparation entre logique de jeu, rendu et entrées, avec un `Makefile` pour compiler facilement.
+
+## Défis & apprentissages
+
+Manipuler soi-même les matrices de projection et l'ordre d'affichage des faces demande de la rigueur, mais c'est ce qui m'a le plus appris. J'ai aussi renforcé ma maîtrise du C : pointeurs, gestion de la mémoire et débogage.
+
+## Code source
+
+Le dépôt n'est pas encore public — il est disponible sur demande ou via mon [profil GitHub](https://github.com/abdelkerimhamidbarkai-droid).

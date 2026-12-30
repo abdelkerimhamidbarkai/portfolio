@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from "astro:content";
+import SectionHeading from "../SectionHeading.astro";
+import ProjectCard from "../ProjectCard.astro";
+import Icon from "../Icon.astro";
+import { href, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  projects: CollectionEntry<"projects">[];
+}
+const { lang, projects } = Astro.props;
+const tr = t(lang);
+---
+
+<section class="section relative overflow-hidden border-y border-line bg-surface/30">
+  <div class="bg-glow right-0 top-16 h-80 w-80 bg-cyan-400/20" aria-hidden="true"></div>
+  <div class="container-page relative">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" data-reveal>
+      <SectionHeading
+        eyebrow={tr.sections.featured.eyebrow}
+        title={tr.sections.featured.title}
+        description={tr.sections.featured.description}
+      />
+      <a href={href("projects", lang)} class="link-arrow shrink-0">
+        {tr.common.allProjects}
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        projects.map((entry, index) => (
+          <ProjectCard entry={entry} lang={lang} index={index + 1} delay={index * 90} />
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,21 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import ContactSection from "@/components/sections/ContactSection.astro";
+import { routes, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const p = tr.pages.contact;
+
+const title = `${p.title} — ${tr.meta.jobTitle}`;
+---
+
+<BaseLayout title={title} description={p.description} lang={lang} path={routes.contact[lang]}>
+  <PageHeader eyebrow={p.eyebrow} title={p.title} description={p.description} />
+  <ContactSection lang={lang} hideHeading />
+</BaseLayout>

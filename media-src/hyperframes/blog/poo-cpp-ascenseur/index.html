@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>Article — POO en C++ : concevoir un ascenseur</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .uml-card {
+        position: absolute;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 180, 220, 0.3);
+        background: linear-gradient(160deg, rgba(13, 25, 46, 0.96), rgba(7, 14, 28, 0.97));
+        box-shadow: 0 30px 60px -34px rgba(2, 8, 23, 0.9);
+        overflow: hidden;
+      }
+      .uml-head {
+        padding: 12px 18px 11px;
+        border-bottom: 1px solid rgba(148, 180, 220, 0.22);
+      }
+      .uml-stereo {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #7f97ba;
+      }
+      .uml-name {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #eef5ff;
+        margin-top: 2px;
+      }
+      .uml-section {
+        padding: 9px 18px 8px;
+        border-bottom: 1px solid rgba(148, 180, 220, 0.14);
+      }
+      .uml-section:last-child {
+        border-bottom: none;
+      }
+      .uml-line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        line-height: 1.95;
+        color: #c7d8f2;
+        white-space: nowrap;
+      }
+      .uml-line .vis {
+        width: 12px;
+        color: #7dd3fc;
+      }
+      .uml-line .type {
+        margin-left: auto;
+        color: #7f97ba;
+        font-size: 10.5px;
+      }
+      .uml-line .fn {
+        color: #f0abfc;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div id="scene-poo" class="scene clip" data-start="0" data-duration="6" data-track-index="0">
+        <div class="grid-bg"></div>
+        <div class="glow" style="left: 360px; top: 180px; width: 560px; height: 460px; background: rgba(37, 99, 235, 0.34)"></div>
+        <div class="glow" style="left: -160px; top: 100px; width: 420px; height: 420px; background: rgba(129, 140, 248, 0.22)"></div>
+
+        <!-- Titre -->
+        <div style="position: absolute; left: 60px; top: 48px; width: 720px">
+          <p class="eyebrow" id="eyebrow">Blog · Programmation orientée objet</p>
+          <h2 class="display" id="t1" style="margin-top: 14px; font-size: 68px; line-height: 1">
+            POO en <span class="grad">C++</span>
+          </h2>
+          <p id="t2" class="display" style="margin-top: 4px; font-size: 32px; font-weight: 600; color: #e6f0fd">
+            Concevoir un ascenseur
+          </p>
+          <p id="t3" class="mono" style="margin-top: 14px; font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted)">
+            Classes <span class="cyan">·</span> Héritage <span class="cyan">·</span> Machine à états
+          </p>
+        </div>
+
+        <!-- Chips -->
+        <div id="chip1" class="chip blue float-y" style="position: absolute; left: 886px; top: 88px">encapsulation</div>
+        <div id="chip2" class="chip cyan float-y" style="position: absolute; left: 1094px; top: 128px">héritage</div>
+        <div id="chip3" class="chip emerald float-y" style="position: absolute; left: 944px; top: 184px">machine à états</div>
+
+        <!-- Connecteurs -->
+        <svg width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; inset: 0">
+          <defs>
+            <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0 0 L9 4.5 L0 9 Z" fill="#7dd3fc" />
+            </marker>
+            <linearGradient id="conn" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.95" />
+            </linearGradient>
+          </defs>
+          <path id="conn-a" d="M314 424 H388 V402 H452" fill="none" stroke="url(#conn)" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)" />
+          <path id="conn-b" d="M782 424 H850 V410 H906" fill="none" stroke="url(#conn)" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)" />
+          <circle cx="314" cy="424" r="4" fill="#22d3ee" />
+          <circle cx="782" cy="424" r="4" fill="#22d3ee" />
+          <text x="346" y="410" fill="#9fb6d6" font-family="DejaVu Sans Mono, monospace" font-size="10.5" letter-spacing="0.06em">hérite</text>
+          <text x="808" y="400" fill="#9fb6d6" font-family="DejaVu Sans Mono, monospace" font-size="10.5" letter-spacing="0.06em">possède</text>
+        </svg>
+
+        <!-- Classe Équipement -->
+        <div id="card-a" class="uml-card" style="left: 62px; top: 342px; width: 252px; height: 164px">
+          <div class="uml-head">
+            <p class="uml-stereo">« abstraite »</p>
+            <p class="uml-name">Équipement</p>
+          </div>
+          <div class="uml-section">
+            <div class="uml-line"><span class="vis">#</span><span>id</span><span class="type">int</span></div>
+          </div>
+          <div class="uml-section">
+            <div class="uml-line"><span class="vis">+</span><span class="fn">demarrer</span><span>()</span><span class="type">void</span></div>
+          </div>
+        </div>
+
+        <!-- Classe Ascenseur -->
+        <div id="card-b" class="uml-card" style="left: 462px; top: 280px; width: 320px; height: 278px; border-color: rgba(56, 189, 248, 0.75); box-shadow: 0 0 60px -14px rgba(56, 189, 248, 0.55), 0 34px 70px -34px rgba(2, 8, 23, 0.95)">
+          <div class="uml-head" style="background: linear-gradient(120deg, rgba(37, 99, 235, 0.3), rgba(34, 211, 238, 0.12)); border-bottom-color: rgba(56, 189, 248, 0.4)">
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <p class="uml-stereo" style="color: #7dd3fc">« classe »</p>
+              <span class="mono" style="font-size: 9.5px; color: #a5f3fc; border: 1px solid rgba(34, 211, 238, 0.4); border-radius: 999px; padding: 2px 8px">C++17</span>
+            </div>
+            <p class="uml-name" style="font-size: 27px; margin-top: 3px">Ascenseur</p>
+          </div>
+          <div class="uml-section">
+            <div class="uml-line attr"><span class="vis">-</span><span>etage</span><span class="type">int = 1</span></div>
+            <div class="uml-line attr"><span class="vis">-</span><span>porteOuverte</span><span class="type">bool</span></div>
+            <div class="uml-line attr"><span class="vis">-</span><span>vitesse</span><span class="type">float</span></div>
+          </div>
+          <div class="uml-section">
+            <div class="uml-line meth"><span class="vis">+</span><span class="fn">monter</span><span>()</span><span class="type">void</span></div>
+            <div class="uml-line meth"><span class="vis">+</span><span class="fn">descendre</span><span>()</span><span class="type">void</span></div>
+            <div class="uml-line meth"><span class="vis">+</span><span class="fn">ouvrirPorte</span><span>()</span><span class="type">void</span></div>
+            <div class="uml-line meth"><span class="vis">+</span><span class="fn">maj</span><span>()</span><span class="type">void</span></div>
+          </div>
+        </div>
+
+        <!-- Classe Porte -->
+        <div id="card-c" class="uml-card" style="left: 914px; top: 342px; width: 286px; height: 164px">
+          <div class="uml-head">
+            <p class="uml-stereo">« classe »</p>
+            <p class="uml-name">Porte</p>
+          </div>
+          <div class="uml-section">
+            <div class="uml-line"><span class="vis">-</span><span>ouverte</span><span class="type">bool</span></div>
+          </div>
+          <div class="uml-section">
+            <div class="uml-line meth"><span class="vis">+</span><span class="fn">ouvrir</span><span>()</span><span class="type">void</span></div>
+            <div class="uml-line meth"><span class="vis">+</span><span class="fn">fermer</span><span>()</span><span class="type">void</span></div>
+          </div>
+        </div>
+
+        <!-- Statut -->
+        <div id="status" class="chip cyan float-y" style="position: absolute; left: 524px; top: 578px; font-size: 11px">
+          <span style="width: 7px; height: 7px; border-radius: 50%; background: #34d399; display: inline-block"></span>
+          machine à états · arrêt → montée → arrivée
+        </div>
+
+        <div class="vignette"></div>
+        <div class="watermark"><b>AH</b> Portfolio · 2025</div>
+        <div id="fade" class="fade" style="opacity: 1"></div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+      tl.to("#fade", { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 0);
+      tl.to("#fade", { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 5.55);
+
+      // Titre
+      tl.from("#eyebrow", { opacity: 0, x: -24, duration: 0.5 }, 0.15);
+      tl.from("#t1", { opacity: 0, y: 40, duration: 0.7 }, 0.25);
+      tl.from("#t2", { opacity: 0, y: 28, duration: 0.65 }, 0.42);
+      tl.from("#t3", { opacity: 0, y: 18, duration: 0.5 }, 0.6);
+
+      // Cartes
+      tl.from("#card-a", { opacity: 0, y: 36, scale: 0.94, duration: 0.65 }, 0.55);
+      tl.from("#card-b", { opacity: 0, y: 46, scale: 0.9, duration: 0.75, ease: "back.out(1.5)" }, 0.68);
+      tl.from("#card-c", { opacity: 0, y: 36, scale: 0.94, duration: 0.65 }, 0.82);
+
+      // Lignes internes
+      tl.from("#card-b .uml-line", { opacity: 0, x: 14, stagger: 0.08, duration: 0.28 }, 1.1);
+      tl.from("#card-a .uml-line, #card-c .uml-line", { opacity: 0, x: 14, stagger: 0.07, duration: 0.28 }, 1.25);
+
+      // Connecteurs : apparition puis flux de tirets
+      tl.from(["#conn-a", "#conn-b"], { opacity: 0, duration: 0.4, stagger: 0.2 }, 1.35);
+      tl.to(["#conn-a", "#conn-b"], { strokeDashoffset: -120, duration: 3.6, ease: "none" }, 1.7);
+
+      // Surbrillance des méthodes de la classe centrale
+      tl.to("#card-b .meth", { backgroundColor: "rgba(34, 211, 238, 0.12)", color: "#f0f9ff", duration: 0.3, stagger: 0.22 }, 1.8);
+      tl.to("#card-b .meth", { backgroundColor: "rgba(34, 211, 238, 0)", duration: 0.4, stagger: 0.22 }, 2.45);
+
+      // Chips & statut
+      tl.from("#chip1", { opacity: 0, scale: 0.5, duration: 0.45, ease: "back.out(2)" }, 1.3);
+      tl.from("#chip2", { opacity: 0, scale: 0.5, duration: 0.45, ease: "back.out(2)" }, 1.5);
+      tl.from("#chip3", { opacity: 0, scale: 0.5, duration: 0.45, ease: "back.out(2)" }, 1.7);
+      tl.from("#status", { opacity: 0, y: 14, duration: 0.5 }, 1.95);
+      tl.fromTo("#status span:first-child", { opacity: 0.3 }, { opacity: 1, duration: 0.45, repeat: 5, yoyo: true, ease: "sine.inOut" }, 2.2);
+
+      // Flottement
+      tl.to("#chip1", { y: -10, duration: 1.2, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.85);
+      tl.to("#chip2", { y: 9, duration: 1.25, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 2.0);
+      tl.to("#chip3", { y: -8, duration: 1.1, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 2.1);
+      tl.to("#card-b", { y: -6, duration: 1.35, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.75);
+      tl.to("#status", { y: -6, duration: 1.2, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 2.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

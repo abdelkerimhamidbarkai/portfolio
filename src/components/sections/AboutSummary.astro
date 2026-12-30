@@ -1,0 +1,49 @@
+---
+import SectionHeading from "../SectionHeading.astro";
+import Icon from "../Icon.astro";
+import { href, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+---
+
+<section id="about" class="section relative overflow-hidden scroll-mt-20">
+  <div class="bg-glow -left-24 top-10 h-72 w-72 bg-blue-500/25" aria-hidden="true"></div>
+  <div class="container-page relative">
+    <div class="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <div data-reveal>
+        <SectionHeading
+          eyebrow={tr.sections.about.eyebrow}
+          title={tr.sections.about.title}
+          description={tr.about.p1}
+        />
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted">{tr.about.p2}</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href={href("about", lang)} class="btn btn-primary">
+            {tr.common.seeAbout}
+            <Icon name="arrow-right" size={17} />
+          </a>
+          <a href={href("cv", lang)} class="btn btn-outline">
+            <Icon name="file-text" size={16} />
+            {tr.common.viewCv}
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4" data-reveal style="--reveal-delay:120ms">
+        {
+          tr.about.facts.map((fact) => (
+            <div class="card p-5 sm:p-6">
+              <p class="text-gradient font-display text-3xl font-bold sm:text-4xl">{fact.value}</p>
+              <p class="mt-1.5 text-sm text-muted">{fact.label}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

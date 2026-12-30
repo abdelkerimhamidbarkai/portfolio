@@ -1,0 +1,22 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  labelLight: string;
+  labelDark: string;
+}
+const { labelLight, labelDark } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-label-light={labelLight}
+  data-label-dark={labelDark}
+  aria-label={labelDark}
+  title={labelDark}
+  class="theme-toggle inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface/60 text-muted transition hover:border-accent hover:text-ink"
+>
+  <Icon name="sun" size={17} class="icon-sun" />
+  <Icon name="moon" size={17} class="icon-moon" />
+</button>

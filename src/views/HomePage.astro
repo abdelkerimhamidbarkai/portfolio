@@ -1,0 +1,81 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Hero from "@/components/sections/Hero.astro";
+import AboutSummary from "@/components/sections/AboutSummary.astro";
+import FeaturedProjects from "@/components/sections/FeaturedProjects.astro";
+import ServicesSection from "@/components/sections/ServicesSection.astro";
+import SkillsSection from "@/components/sections/SkillsSection.astro";
+import ExperienceSection from "@/components/sections/ExperienceSection.astro";
+import LatestPosts from "@/components/sections/LatestPosts.astro";
+import ContactSection from "@/components/sections/ContactSection.astro";
+import { routes, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+import { site } from "@/data/site";
+import { getContent } from "@/data/content";
+import { getPosts, getProjects } from "@/lib/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const projects = await getProjects(lang);
+const posts = (await getPosts(lang)).slice(0, 3);
+const { learning } = getContent(lang);
+
+const title =
+  lang === "fr"
+    ? "Abdelkerim Hamid Barkai — Étudiant en informatique & développeur web"
+    : "Abdelkerim Hamid Barkai — Computer science student & web developer";
+
+const siteUrl = new URL(`${site.base}/`, site.url).href;
+
+const jsonLd = [
+  {
+    "@type": "Person",
+    "@id": `${siteUrl}#person`,
+    name: site.name,
+    url: siteUrl,
+    jobTitle: tr.meta.jobTitle,
+    email: `mailto:${site.email}`,
+    image: new URL(`${site.base}/media/profile-640.webp`, site.url).href,
+    sameAs: [site.github, site.linkedin],
+    knowsAbout: [
+      "Web development",
+      "C",
+      "C++",
+      "SDL2",
+      "Linux",
+      "Cybersecurity",
+      "Wireshark",
+      ...learning,
+    ],
+  },
+  {
+    "@type": "WebSite",
+    "@id": `${siteUrl}#website`,
+    name: site.name,
+    url: siteUrl,
+    inLanguage: ["fr", "en"],
+    author: { "@id": `${siteUrl}#person` },
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={tr.meta.defaultDescription}
+  lang={lang}
+  path={routes.home[lang]}
+  type="profile"
+  jsonLd={jsonLd}
+>
+  <Hero lang={lang} />
+  <AboutSummary lang={lang} />
+  <FeaturedProjects lang={lang} projects={projects.filter((p) => p.data.featured)} />
+  <ServicesSection lang={lang} />
+  <SkillsSection lang={lang} />
+  <ExperienceSection lang={lang} />
+  <LatestPosts lang={lang} posts={posts} />
+  <ContactSection lang={lang} />
+</BaseLayout>

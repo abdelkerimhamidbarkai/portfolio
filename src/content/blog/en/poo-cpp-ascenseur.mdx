@@ -1,0 +1,49 @@
+---
+title: "OOP in C++: designing an elevator"
+description: "How to model a multi-floor elevator in C++ with clean classes, a state machine and a touch of polymorphism."
+date: "2026-11-12"
+tags: ["C++", "OOP", "Architecture"]
+cover: "blog/poo-cpp-ascenseur"
+---
+
+The elevator is a classic school exercise, yet it hides a real difficulty: coordinating states and events without turning the code into one giant `if/else`. Here is how I designed it in **object-oriented C++**.
+
+## Identifying responsibilities
+
+Before writing a single line, I listed what an elevator does:
+
+- a **cabin** knows its floor, its direction and the state of its doors;
+- **requests** come from floors or from the cabin;
+- a **control logic** decides which floor to serve next.
+
+Each responsibility becomes a class. The cabin does not need to know how calls are stored, and the controller does not touch the doors directly.
+
+## A state machine
+
+An elevator goes through a few simple states: `STOPPED`, `GOING_UP`, `GOING_DOWN`, `DOORS_OPEN`. Each event (new call, arrival at a floor, timer end) triggers a transition. Writing this machine explicitly prevents inconsistencies such as doors open while moving.
+
+## Inheritance and polymorphism
+
+Requests may come from a floor or from the cabin. A base `Request` class with a virtual `process()` method lets us handle them the same way:
+
+```cpp
+class Request {
+public:
+    virtual ~Request() = default;
+    virtual void process(Elevator& e) const = 0;
+};
+```
+
+The controller iterates over a collection of requests without knowing their exact type. Adding a new request type then requires no change to the main loop.
+
+## Encapsulation and const-correctness
+
+Cabin attributes are private; only useful operations are exposed (`call`, `openDoors`, `state`). Methods that do not modify the object are marked `const`, which documents intent and lets the compiler catch mistakes.
+
+## What I learned
+
+- Start from the model before coding: a simple class diagram saves a lot of time.
+- Prefer several small classes over one giant class.
+- Use polymorphism when behaviours vary, not just to “do OOP”.
+
+A great exercise — and an excellent excuse to write clean modern C++.

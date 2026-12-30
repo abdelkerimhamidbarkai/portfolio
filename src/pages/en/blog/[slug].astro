@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from "astro";
+import type { CollectionEntry } from "astro:content";
+import BlogDetailPage from "@/views/BlogDetailPage.astro";
+import { getPosts } from "@/lib/content";
+import { entrySlug } from "@/lib/posts";
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getPosts("en");
+  return posts.map((entry) => ({
+    params: { slug: entrySlug(entry.id) },
+    props: { entry },
+  }));
+};
+
+const { entry } = Astro.props as { entry: CollectionEntry<"blog"> };
+---
+<BlogDetailPage entry={entry} lang="en" />

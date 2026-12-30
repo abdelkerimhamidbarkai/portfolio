@@ -1,0 +1,25 @@
+---
+import Icon from "./Icon.astro";
+import { switchLangHref, type Lang } from "@/i18n/routes";
+import { t, otherLang } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const other = otherLang(lang);
+const langHref = switchLangHref(Astro.url.pathname, other);
+---
+
+<a
+  href={langHref}
+  hreflang={other}
+  lang={other}
+  title={tr.common.switchLang}
+  aria-label={tr.common.switchLang}
+  class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface/60 px-3 text-xs font-semibold uppercase tracking-wider text-muted transition hover:border-accent hover:text-ink"
+>
+  <Icon name="globe" size={15} />
+  <span>{other === "en" ? "EN" : "FR"}</span>
+</a>

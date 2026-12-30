@@ -1,0 +1,226 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Icon from "@/components/Icon.astro";
+import VideoLoop from "@/components/VideoLoop.astro";
+import { href, projectPath, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+import { site } from "@/data/site";
+import { media } from "@/data/media";
+import { entrySlug } from "@/lib/posts";
+import { getProjects } from "@/lib/content";
+
+interface Props {
+  entry: CollectionEntry<"projects">;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const tr = t(lang);
+const d = entry.data;
+const slug = entrySlug(entry.id);
+const { Content } = await render(entry);
+
+const projects = await getProjects(lang);
+const index = projects.findIndex((p) => p.id === entry.id);
+const next = projects[(index + 1) % projects.length];
+const prev = projects[(index - 1 + projects.length) % projects.length];
+const nextSlug = next ? entrySlug(next.id) : "";
+const prevSlug = prev ? entrySlug(prev.id) : "";
+
+const m = media(d.cover);
+const pagePath = projectPath(lang, slug);
+const title = `${d.title} — ${site.name}`;
+const repoUrl = d.repo ?? site.github;
+const repoIsPrivate = !d.repo;
+
+const jsonLd = {
+  "@type": "CreativeWork",
+  name: d.title,
+  description: d.summary,
+  dateCreated: d.year,
+  inLanguage: lang,
+  url: new URL(`${site.base}${pagePath}`, site.url).href,
+  image: new URL(`${site.base}/media/${d.cover}-poster.jpg`, site.url).href,
+  creator: { "@type": "Person", name: site.name, url: site.github },
+  keywords: d.tools.join(", "),
+};
+---
+
+<BaseLayout title={title} description={d.summary} lang={lang} path={pagePath} image={`media/${d.cover}-poster.jpg`} jsonLd={jsonLd}>
+  <!-- En-tête projet -->
+  <section class="relative overflow-hidden border-b border-line bg-surface/30">
+    <div class="bg-grid absolute inset-0 opacity-50" aria-hidden="true"></div>
+    <div class="bg-glow -top-24 right-0 h-72 w-72 bg-cyan-400/25" aria-hidden="true"></div>
+    <div class="container-page relative py-12 md:py-16">
+      <nav aria-label={lang === "fr" ? "Fil d’Ariane" : "Breadcrumb"} class="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
+        <a href={href("home", lang)} class="transition hover:text-accent">{tr.nav.home}</a>
+        <span aria-hidden="true">/</span>
+        <a href={href("projects", lang)} class="transition hover:text-accent">{tr.nav.projects}</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink" aria-current="page">{d.title}</span>
+      </nav>
+
+      <div class="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+        <div data-hero-anim>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="chip"><Icon name="calendar" size={12} />{d.year}</span>
+            <span class="chip"><Icon name="user" size={12} />{d.role}</span>
+          </div>
+          <h1 class="mt-4 text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl">{d.title}</h1>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{d.summary}</p>
+          <div class="mt-6 flex flex-wrap gap-1.5">
+            {d.tools.map((tool) => <span class="chip">{tool}</span>)}
+          </div>
+        </div>
+
+        <div class="relative overflow-hidden rounded-2xl border border-line bg-[#0b1322] shadow-2xl shadow-blue-950/20" data-hero-anim>
+          <div class="aspect-video">
+            <VideoLoop src={d.cover} autoplay eager alt={d.title} class="h-full w-full object-cover" />
+          </div>
+          <div class="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Corps -->
+  <section class="section relative overflow-hidden">
+    <div class="container-page relative grid gap-10 lg:grid-cols-[1fr_18rem] lg:items-start">
+      <div class="min-w-0" data-reveal>
+        <div class="prose-custom">
+          <Content />
+        </div>
+
+        <!-- Galerie de stills -->
+        <div class="mt-12" data-reveal>
+          <h2 class="font-display text-2xl font-bold text-ink">{tr.common.gallery}</h2>
+          <div class="mt-5 grid gap-4 sm:grid-cols-3">
+            {
+              m.stills.map((src, i) => (
+                <figure class="overflow-hidden rounded-2xl border border-line bg-[#0b1322]">
+                  <img
+                    src={src}
+                    alt={`${d.title} — ${lang === "fr" ? "aperçu" : "preview"} ${i + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-video w-full object-cover transition duration-500 hover:scale-[1.03]"
+                  />
+                </figure>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne latérale -->
+      <aside class="space-y-5 lg:sticky lg:top-24" data-reveal style="--reveal-delay:100ms">
+        <div class="card p-6">
+          <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+            {lang === "fr" ? "Fiche projet" : "Project sheet"}
+          </h2>
+          <dl class="mt-4 space-y-3.5 text-sm">
+            <div>
+              <dt class="text-xs text-muted">{tr.common.role}</dt>
+              <dd class="mt-0.5 font-medium text-ink">{d.role}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-muted">{tr.common.year}</dt>
+              <dd class="mt-0.5 font-medium text-ink">{d.year}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-muted">{tr.common.tools}</dt>
+              <dd class="mt-1.5 flex flex-wrap gap-1.5">
+                {d.tools.map((tool) => <span class="chip">{tool}</span>)}
+              </dd>
+            </div>
+          </dl>
+          <div class="mt-5 flex flex-col gap-2.5 border-t border-line pt-5">
+            <a
+              href={repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary w-full"
+              title={repoIsPrivate ? tr.common.repoPrivate : tr.common.sourceCode}
+            >
+              <Icon name="github" size={16} />
+              {repoIsPrivate ? (lang === "fr" ? "Dépôt sur demande" : "Repository on request") : tr.common.sourceCode}
+            </a>
+            {
+              d.live && (
+                <a href={d.live} target="_blank" rel="noopener noreferrer" class="btn btn-outline w-full">
+                  <Icon name="external" size={16} />
+                  {lang === "fr" ? "Voir en ligne" : "View live"}
+                </a>
+              )
+            }
+          </div>
+          {repoIsPrivate && (
+            <p class="mt-3 text-xs leading-relaxed text-muted">{tr.common.repoPrivate}.</p>
+          )}
+        </div>
+
+        {
+          d.highlights.length > 0 && (
+            <div class="card p-6">
+              <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+                {tr.common.highlights}
+              </h2>
+              <ul class="mt-4 space-y-2.5 text-sm text-muted">
+                {d.highlights.map((h) => (
+                  <li class="flex items-start gap-2">
+                    <Icon name="check" size={15} class="mt-0.5 shrink-0 text-accent-2" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <a href={href("contact", lang)} class="card block p-6 transition hover:-translate-y-0.5">
+          <p class="font-display text-base font-bold text-ink">{tr.common.contactMe}</p>
+          <p class="mt-1.5 text-sm text-muted">{tr.sections.contact.description}</p>
+          <span class="link-arrow mt-3">
+            {tr.nav.contact}
+            <Icon name="arrow-right" size={15} />
+          </span>
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Projet précédent / suivant -->
+  <section class="border-t border-line bg-surface/30">
+    <div class="container-page grid gap-4 py-10 sm:grid-cols-2">
+      {
+        prev && (
+          <a href={href("projects", lang, `${prevSlug}/`)} class="card group flex flex-col gap-2 p-6">
+            <span class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-muted">
+              <Icon name="arrow-left" size={14} />
+              {tr.common.previousProject}
+            </span>
+            <span class="font-display text-lg font-bold text-ink transition group-hover:text-accent">
+              {prev.data.title}
+            </span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a
+            href={href("projects", lang, `${nextSlug}/`)}
+            class="card group flex flex-col gap-2 p-6 sm:items-end sm:text-right"
+          >
+            <span class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-muted">
+              {tr.common.nextProject}
+              <Icon name="arrow-right" size={14} />
+            </span>
+            <span class="font-display text-lg font-bold text-ink transition group-hover:text-accent">
+              {next.data.title}
+            </span>
+          </a>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

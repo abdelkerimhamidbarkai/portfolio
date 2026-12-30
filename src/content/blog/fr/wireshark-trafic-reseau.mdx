@@ -1,0 +1,42 @@
+---
+title: "Wireshark : comprendre le trafic réseau"
+description: "Capturer, filtrer et lire les paquets avec Wireshark pour mieux comprendre comment communiquent les applications."
+date: "2026-11-28"
+tags: ["Cybersécurité", "Réseaux", "Wireshark"]
+cover: "blog/wireshark-trafic-reseau"
+---
+
+La cybersécurité commence par l'observation. Avant de protéger un système, il faut comprendre ce qui y circule. **Wireshark** est l'outil idéal pour cela : il capture les paquets qui passent sur une interface réseau et les rend lisibles, couche par couche.
+
+## Première capture
+
+On choisit une interface active (souvent `eth0` ou `wlan0`), puis on lance la capture. Très vite, des centaines de lignes défilent : trop pour être utiles. La clé, c'est de filtrer.
+
+Quelques filtres d'affichage indispensables :
+
+- `http` — le trafic web non chiffré ;
+- `dns` — la résolution des noms de domaine ;
+- `tcp.port == 443` — le trafic HTTPS ;
+- `ip.addr == 192.168.1.10` — le trafic d'une machine précise.
+
+## Lire une connexion TCP
+
+Un échange TCP classique se repère facilement : une poignée de main en trois temps (`SYN`, `SYN-ACK`, `ACK`), puis des paquets de données, et enfin la fermeture. Dans Wireshark, le menu *Follow → TCP Stream* reconstitue la conversation complète entre le client et le serveur.
+
+En observant une requête DNS suivie d'une connexion HTTP, on voit concrètement comment un navigateur trouve l'adresse d'un serveur puis lui demande une page.
+
+## Ce que l'on découvre
+
+En analysant le trafic de sa propre machine, on prend conscience de tout ce qui est envoyé sans y penser : requêtes de mises à jour, appels à des services tiers, bannières de suivi. C'est un excellent exercice de sensibilisation.
+
+## Éthique et légalité
+
+Wireshark doit être utilisé **sur son propre réseau ou avec une autorisation explicite**. Capturer le trafic d'autrui sans consentement est illégal et contraire à l'éthique. En mode surveillance, ne ciblez que les interfaces de votre propre machine.
+
+## Pour aller plus loin
+
+- S'entraîner sur des captures publiques (échantillons fournis avec Wireshark).
+- Comparer trafic chiffré et non chiffré pour comprendre l'apport de TLS.
+- Apprendre à repérer les comportements anormaux : rafales de requêtes, ports inhabituels, échecs répétés.
+
+Wireshark est un formidable outil pédagogique : il transforme des concepts abstraits (TCP, IP, DNS) en réalité visible. C'est aussi une première porte d'entrée idéale vers la cybersécurité.

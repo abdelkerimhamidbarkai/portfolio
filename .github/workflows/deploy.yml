@@ -1,0 +1,70 @@
+name: Déployer sur GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Droits requis par actions/deploy-pages (OIDC)
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un seul déploiement à la fois ; on ne coupe pas un déploiement en cours.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Astro
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier les types Astro
+        run: npm run check
+
+      - name: Construire le site
+        run: npm run build
+        env:
+          # Clé Web3Forms (Settings → Secrets and variables → Actions).
+          # Vide = formulaire affiché mais non envoyé.
+          PUBLIC_WEB3FORMS_KEY: ${{ secrets.PUBLIC_WEB3FORMS_KEY }}
+          # Valeurs par défaut du site GitHub Pages. Pour un domaine personnalisé,
+          # définir les variables de dépôt SITE_URL et BASE_PATH (Settings → Secrets and
+          # variables → Actions → Variables) ; sinon les valeurs par défaut s'appliquent.
+          SITE_URL: ${{ vars.SITE_URL || 'https://abdelkerimhamidbarkai-droid.github.io' }}
+          BASE_PATH: ${{ vars.BASE_PATH || '/portfolio' }}
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Téléverser l'artefact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    name: Déployer
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

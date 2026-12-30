@@ -1,0 +1,35 @@
+---
+title: "Elevator simulator in C++ (OOP)"
+summary: "An object-oriented programming project in C++: modelling a multi-floor elevator, its states and its movements."
+role: "C++ developer"
+year: "2025"
+tools: ["C++", "OOP", "Makefile", "Git"]
+cover: "projects/ascenseur-cpp"
+repo: null
+live: null
+featured: true
+order: 2
+highlights:
+  - "Object-oriented design: classes, encapsulation, inheritance and polymorphism"
+  - "State machine handling calls, movement and door opening"
+  - "Multi-floor simulation displaying the cabin state"
+---
+
+## Context
+
+The elevator is a classic object-oriented exercise: behind a simple interface lie many states and events to coordinate. The goal was to design a complete simulation in **C++**, applying object-oriented principles seriously.
+
+## What I built
+
+- **Object model**: an `Elevator` class (cabin, current floor, direction, doors) plus dedicated classes for requests and movement logic.
+- **State machine**: handling calls from floors, destination selection and the `opening` / `closing` door phases.
+- **Inheritance and polymorphism**: different request and sensor types sharing a common interface.
+- **Simulation**: sequences of calls with a clear display of the cabin position and movements.
+
+## Challenges & learnings
+
+The hardest part was keeping the code clean as rules piled up: I learned to split responsibilities between classes, avoid inconsistent states and rely on polymorphism instead of long chains of conditions.
+
+## Source code
+
+The repository is not public yet — it is available on request or through my [GitHub profile](https://github.com/abdelkerimhamidbarkai-droid).

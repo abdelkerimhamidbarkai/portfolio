@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>Projet — Jeu vidéo 3D en C / SDL2</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .cube-stage {
+        left: 856px;
+        top: 208px;
+        width: 184px;
+        height: 184px;
+        perspective: 780px;
+      }
+      .cube {
+        width: 184px;
+        height: 184px;
+      }
+      .cube .face {
+        position: absolute;
+        inset: 0;
+        border: 2px solid rgba(125, 211, 252, 0.92);
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(34, 211, 238, 0.06));
+        box-shadow:
+          inset 0 0 34px rgba(56, 189, 248, 0.25),
+          0 0 22px rgba(56, 189, 248, 0.14);
+      }
+      .cube .face.back {
+        border-color: rgba(129, 140, 248, 0.75);
+      }
+      .cube .f-front { transform: translateZ(92px); }
+      .cube .f-back { transform: rotateY(180deg) translateZ(92px); }
+      .cube .f-right { transform: rotateY(90deg) translateZ(92px); }
+      .cube .f-left { transform: rotateY(-90deg) translateZ(92px); }
+      .cube .f-top { transform: rotateX(90deg) translateZ(92px); }
+      .cube .f-bottom { transform: rotateX(-90deg) translateZ(92px); }
+      .floor-plane {
+        position: absolute;
+        left: 690px;
+        top: 410px;
+        width: 540px;
+        height: 340px;
+        perspective: 460px;
+        perspective-origin: 50% 0%;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 100%);
+        opacity: 0.8;
+      }
+      .floor-plane > div {
+        position: absolute;
+        left: -30%;
+        right: -30%;
+        top: -30%;
+        height: 160%;
+        transform: rotateX(72deg);
+        transform-origin: 50% 0%;
+        background-image:
+          linear-gradient(to right, rgba(96, 165, 250, 0.5) 2px, transparent 2px),
+          linear-gradient(to bottom, rgba(34, 211, 238, 0.45) 2px, transparent 2px);
+        background-size: 64px 64px;
+      }
+      .hud-corner {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border-color: rgba(125, 211, 252, 0.7);
+        border-style: solid;
+        border-width: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div id="scene-game" class="scene clip" data-start="0" data-duration="6" data-track-index="0">
+        <div class="grid-bg"></div>
+        <div class="glow" style="left: 700px; top: 100px; width: 520px; height: 520px; background: rgba(37, 99, 235, 0.36)"></div>
+        <div class="glow" style="left: -140px; top: 380px; width: 440px; height: 440px; background: rgba(34, 211, 238, 0.18)"></div>
+
+        <!-- Étoiles -->
+        <div id="stars">
+          <span class="star" style="position: absolute; left: 1180px; top: 96px; width: 4px; height: 4px; border-radius: 50%; background: #e0f2fe"></span>
+          <span class="star" style="position: absolute; left: 760px; top: 92px; width: 3px; height: 3px; border-radius: 50%; background: #bae6fd"></span>
+          <span class="star" style="position: absolute; left: 1222px; top: 392px; width: 3px; height: 3px; border-radius: 50%; background: #e0f2fe"></span>
+          <span class="star" style="position: absolute; left: 698px; top: 300px; width: 3px; height: 3px; border-radius: 50%; background: #bae6fd"></span>
+          <span class="star" style="position: absolute; left: 840px; top: 110px; width: 2px; height: 2px; border-radius: 50%; background: #e0f2fe"></span>
+          <span class="star" style="position: absolute; left: 1108px; top: 500px; width: 3px; height: 3px; border-radius: 50%; background: #bae6fd"></span>
+        </div>
+
+        <!-- Colonne texte -->
+        <div style="position: absolute; left: 64px; top: 132px; width: 560px">
+          <p class="eyebrow" id="eyebrow">Projet 01 · Rendu 3D</p>
+          <h1 class="display" style="margin-top: 20px; font-size: 76px; line-height: 0.98">
+            <span id="title-a" style="display: block">Jeu vidéo 3D</span>
+            <span id="title-b" class="grad" style="display: block; margin-top: 4px">en C / SDL2</span>
+          </h1>
+          <p id="sub" class="sub" style="margin-top: 24px; max-width: 470px">
+            Moteur de rendu logiciel, boucle de jeu cadencée et déplacements dans un environnement 3D — sans moteur externe.
+          </p>
+          <div id="tags" class="kbd-row" style="margin-top: 28px">
+            <span class="chip cyan">C</span>
+            <span class="chip blue">SDL2</span>
+            <span class="chip">Makefile</span>
+            <span class="chip">Git</span>
+          </div>
+
+          <div id="hud" class="panel" style="margin-top: 36px; width: 372px; padding: 14px 18px; border-radius: 16px; display: flex; gap: 22px">
+            <div>
+              <p class="mono cyan" style="font-size: 20px; font-weight: 700">60 <span style="font-size: 11px; color: var(--muted)">FPS</span></p>
+              <p class="mono" style="font-size: 9.5px; letter-spacing: 0.16em; color: var(--muted); margin-top: 2px">BOUCLE FIXE</p>
+            </div>
+            <div style="width: 1px; background: var(--line)"></div>
+            <div>
+              <p class="mono blue" style="font-size: 20px; font-weight: 700">24 <span style="font-size: 11px; color: var(--muted)">SOMMETS</span></p>
+              <p class="mono" style="font-size: 9.5px; letter-spacing: 0.16em; color: var(--muted); margin-top: 2px">RENDU LOGICIEL</p>
+            </div>
+            <div style="width: 1px; background: var(--line)"></div>
+            <div>
+              <p class="mono emerald" style="font-size: 20px; font-weight: 700">Δ <span style="font-size: 11px; color: var(--muted)">dt</span></p>
+              <p class="mono" style="font-size: 9.5px; letter-spacing: 0.16em; color: var(--muted); margin-top: 2px">TEMPS ÉCOULÉ</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scène 3D -->
+        <div class="floor-plane" id="floor">
+          <div></div>
+        </div>
+
+        <!-- Cadre HUD -->
+        <div id="frame" style="position: absolute; left: 712px; top: 150px; width: 504px; height: 432px">
+          <span class="hud-corner fc" style="left: 0; top: 0; border-left-width: 2px; border-top-width: 2px"></span>
+          <span class="hud-corner fc" style="right: 0; top: 0; border-right-width: 2px; border-top-width: 2px"></span>
+          <span class="hud-corner fc" style="left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px"></span>
+          <span class="hud-corner fc" style="right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px"></span>
+          <span class="mono" style="position: absolute; left: 34px; top: 12px; font-size: 10px; letter-spacing: 0.2em; color: rgba(148, 180, 220, 0.75)">VIEWPORT 3D</span>
+          <span class="mono" style="position: absolute; right: 34px; top: 12px; font-size: 10px; letter-spacing: 0.2em; color: rgba(52, 211, 153, 0.85)">● Z-BUFFER ON</span>
+          <span class="mono" style="position: absolute; left: 34px; bottom: 12px; font-size: 10px; letter-spacing: 0.2em; color: rgba(148, 180, 220, 0.7)">cam · 0, 0, 16</span>
+          <span class="mono" style="position: absolute; right: 34px; bottom: 12px; font-size: 10px; letter-spacing: 0.2em; color: rgba(148, 180, 220, 0.7)">frame 00120</span>
+        </div>
+
+        <!-- Cube filaire -->
+        <div id="cube-glow" style="position: absolute; left: 856px; top: 206px; width: 188px; height: 188px; border-radius: 50%; background: radial-gradient(circle, rgba(56, 189, 248, 0.55), transparent 68%); filter: blur(26px)"></div>
+        <div class="cube-stage" id="cube-stage">
+          <div class="cube" id="cube">
+            <div class="face f-front"></div>
+            <div class="face f-back back"></div>
+            <div class="face f-right"></div>
+            <div class="face f-left back"></div>
+            <div class="face f-top"></div>
+            <div class="face f-bottom back"></div>
+          </div>
+        </div>
+
+        <!-- Petit badge flottant -->
+        <div id="badge" class="chip cyan float-y" style="position: absolute; left: 1066px; top: 214px">SDL_Renderer</div>
+        <div id="badge2" class="chip blue float-y" style="position: absolute; left: 792px; top: 488px">projection perspective</div>
+
+        <div class="bottom-shade"></div>
+        <div class="watermark"><b>AH</b> Portfolio · 2025</div>
+        <div id="fade" class="fade" style="opacity: 1"></div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+      tl.to("#fade", { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 0);
+      tl.to("#fade", { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 5.55);
+
+      // Texte
+      tl.from("#eyebrow", { opacity: 0, x: -26, duration: 0.5 }, 0.2);
+      tl.from("#title-a", { opacity: 0, y: 52, duration: 0.75 }, 0.3);
+      tl.from("#title-b", { opacity: 0, y: 52, duration: 0.75 }, 0.42);
+      tl.from("#sub", { opacity: 0, y: 24, duration: 0.6 }, 0.62);
+      tl.from("#tags .chip", { opacity: 0, y: 14, scale: 0.8, stagger: 0.08, duration: 0.4, ease: "back.out(2)" }, 0.82);
+      tl.from("#hud", { opacity: 0, y: 26, duration: 0.6 }, 0.98);
+
+      // Décor
+      tl.from(".floor-plane", { opacity: 0, duration: 0.9 }, 0.35);
+      tl.from(".star", { opacity: 0, scale: 0, stagger: 0.08, duration: 0.5 }, 0.5);
+      tl.from(".fc", { opacity: 0, scale: 0.4, stagger: 0.07, duration: 0.4 }, 0.7);
+      tl.from("#frame span.mono", { opacity: 0, duration: 0.5, stagger: 0.08 }, 0.9);
+
+      // Cube : entrée puis rotation continue
+      tl.from("#cube-stage", { opacity: 0, scale: 0.45, duration: 0.9, ease: "back.out(1.6)" }, 0.45);
+      tl.from("#cube-glow", { opacity: 0, scale: 0.4, duration: 0.9 }, 0.5);
+      tl.fromTo("#cube", { rotateX: -80, rotateY: -120 }, { rotateX: 0, rotateY: 0, duration: 1.3, ease: "power3.out" }, 0.5);
+
+      // Rotation perpétuelle (boucle : 360° en 4,15 s, vitesse constante)
+      tl.to("#cube", { rotateY: 360, duration: 4.15, ease: "none" }, 1.8);
+      tl.to("#cube-stage", { y: -12, duration: 1.1, repeat: 2, yoyo: true, ease: "sine.inOut" }, 1.7);
+
+      // Éléments flottants
+      tl.from("#badge", { opacity: 0, scale: 0.5, duration: 0.45, ease: "back.out(2)" }, 1.3);
+      tl.from("#badge2", { opacity: 0, scale: 0.5, duration: 0.45, ease: "back.out(2)" }, 1.5);
+      tl.to("#badge", { y: -12, duration: 1.2, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.85);
+      tl.to("#badge2", { y: 11, duration: 1.25, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 2.0);
+      tl.to("#floor", { backgroundPositionY: 64, duration: 0.01 }, 0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

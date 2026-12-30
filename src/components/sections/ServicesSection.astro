@@ -1,0 +1,111 @@
+---
+import SectionHeading from "../SectionHeading.astro";
+import Icon from "../Icon.astro";
+import { getContent } from "@/data/content";
+import { href, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  detailed?: boolean;
+}
+const { lang, detailed = false } = Astro.props;
+const tr = t(lang);
+const { services } = getContent(lang);
+const process = tr.pages.servicesProcess;
+---
+
+<section class="section relative overflow-hidden">
+  <div class="container-page relative">
+    {
+      detailed ? (
+        <div class="mx-auto max-w-2xl text-center" data-reveal>
+          <p class="eyebrow justify-center">{tr.sections.services.eyebrow}</p>
+          <h2 class="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            {tr.sections.services.title}
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+            {tr.sections.services.description}
+          </p>
+        </div>
+      ) : (
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" data-reveal>
+          <SectionHeading
+            eyebrow={tr.sections.services.eyebrow}
+            title={tr.sections.services.title}
+            description={tr.sections.services.description}
+          />
+          <a href={href("services", lang)} class="link-arrow shrink-0">
+            {tr.common.allServices}
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+      )
+    }
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        services.map((service, index) => (
+          <article
+            class="card group relative flex h-full flex-col overflow-hidden p-6"
+            data-reveal
+            style={`--reveal-delay:${index * 80}ms`}
+          >
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-600/15 to-cyan-500/15 text-accent transition group-hover:scale-105"
+              aria-hidden="true"
+            >
+              <Icon name={service.icon} size={22} />
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-ink">{service.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{service.summary}</p>
+
+            {detailed ? (
+              <ul class="mt-4 space-y-2 border-t border-line pt-4 text-sm text-muted">
+                {service.bullets.map((bullet) => (
+                  <li class="flex items-start gap-2">
+                    <Icon name="check" size={15} class="mt-0.5 shrink-0 text-accent-2" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="mt-4 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-accent">
+                {String(index + 1).padStart(2, "0")} · {service.bullets.length}{" "}
+                {lang === "fr" ? "points clés" : "key points"}
+              </p>
+            )}
+          </article>
+        ))
+      }
+    </div>
+
+    {
+      detailed && (
+        <div class="mt-16" data-reveal>
+          <h3 class="text-center font-display text-2xl font-bold text-ink">
+            {tr.pages.servicesProcessTitle}
+          </h3>
+          <ol class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {process.map((step, index) => (
+              <li class="card relative p-6">
+                <span class="text-gradient font-display text-3xl font-bold">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h4 class="mt-3 font-display text-lg font-bold text-ink">{step.title}</h4>
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div class="mt-12 flex justify-center">
+            <a href={href("contact", lang)} class="btn btn-primary">
+              <Icon name="send" size={16} />
+              {tr.common.contactMe}
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>

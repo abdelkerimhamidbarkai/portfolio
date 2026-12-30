@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>Article — Wireshark : comprendre le trafic réseau</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .pkt-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 33px;
+        padding: 0 14px;
+        border-bottom: 1px solid rgba(148, 180, 220, 0.1);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: #c7d8f2;
+        white-space: nowrap;
+      }
+      .pkt-row:last-child {
+        border-bottom: none;
+      }
+      .pkt-row.sel {
+        background: rgba(34, 211, 238, 0.12);
+        box-shadow: inset 3px 0 0 #22d3ee;
+      }
+      .col-n { width: 34px; color: #6f86a8; }
+      .col-t { width: 92px; color: #8ba2c2; }
+      .col-s { width: 168px; }
+      .col-d { width: 168px; }
+      .col-p { width: 70px; }
+      .col-i { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div id="scene-wireshark" class="scene clip" data-start="0" data-duration="6" data-track-index="0">
+        <div class="grid-bg"></div>
+        <div class="glow" style="left: 760px; top: -80px; width: 520px; height: 480px; background: rgba(37, 99, 235, 0.34)"></div>
+        <div class="glow" style="left: -160px; top: 340px; width: 460px; height: 460px; background: rgba(34, 211, 238, 0.22)"></div>
+
+        <!-- Titre -->
+        <div style="position: absolute; left: 60px; top: 52px; width: 700px">
+          <p class="eyebrow" id="eyebrow">Blog · Réseaux &amp; cybersécurité</p>
+          <h2 class="display" id="t1" style="margin-top: 16px; font-size: 68px; line-height: 1">
+            <span class="grad">Wireshark</span>
+          </h2>
+          <p id="t2" class="display" style="margin-top: 6px; font-size: 34px; font-weight: 600; color: #e6f0fd">
+            comprendre le trafic réseau
+          </p>
+          <p id="t3" class="mono" style="margin-top: 16px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted)">
+            Capturer <span class="cyan">·</span> filtrer <span class="cyan">·</span> lire les paquets
+          </p>
+        </div>
+
+        <!-- Vignette de trafic -->
+        <div id="wave-panel" class="panel" style="position: absolute; left: 806px; top: 62px; width: 414px; height: 188px; overflow: hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 0">
+            <span class="mono" style="font-size: 10.5px; letter-spacing: 0.16em; color: var(--muted)">TRAFIC CAPTURÉ · eth0</span>
+            <span class="mono" style="display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; color: #fda4af"><span class="rec" style="width: 7px; height: 7px; border-radius: 50%; background: #fb7185; display: inline-block"></span>LIVE</span>
+          </div>
+          <svg width="414" height="146" viewBox="0 0 414 146" style="position: absolute; left: 0; bottom: 0">
+            <defs>
+              <linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="waveStroke" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#60a5fa" />
+                <stop offset="100%" stop-color="#22d3ee" />
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(148,180,220,0.14)" stroke-width="1">
+              <line x1="0" y1="36" x2="414" y2="36" />
+              <line x1="0" y1="72" x2="414" y2="72" />
+              <line x1="0" y1="108" x2="414" y2="108" />
+            </g>
+            <path id="wave-area" d="M0 112 L0 92 L22 84 L44 96 L66 62 L88 78 L110 52 L132 88 L154 70 L176 96 L198 38 L220 72 L242 58 L264 90 L286 66 L308 98 L330 48 L352 80 L374 64 L396 86 L414 70 L414 146 L0 146 Z" fill="url(#waveFill)" opacity="0" />
+            <path id="wave-line" d="M0 92 L22 84 L44 96 L66 62 L88 78 L110 52 L132 88 L154 70 L176 96 L198 38 L220 72 L242 58 L264 90 L286 66 L308 98 L330 48 L352 80 L374 64 L396 86 L414 70" fill="none" stroke="url(#waveStroke)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+            <circle id="wave-dot" cx="414" cy="70" r="5" fill="#a5f3fc" opacity="0" />
+          </svg>
+        </div>
+
+        <!-- Barre de filtre -->
+        <div id="filter" class="panel" style="position: absolute; left: 60px; top: 276px; width: 1160px; height: 48px; border-radius: 14px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: rgba(7, 22, 30, 0.9); border-color: rgba(52, 211, 153, 0.32)">
+          <span style="color: #34d399; font-family: var(--font-mono); font-size: 14px">⏵</span>
+          <span class="mono" style="flex: 1; font-size: 15px; color: #a7f3d0; letter-spacing: 0.02em">tcp.port == 443 <span id="filter-caret" style="display: inline-block; width: 8px; height: 16px; background: #34d399; vertical-align: -3px; opacity: 0"></span></span>
+          <span class="mono" style="font-size: 10.5px; color: var(--muted); letter-spacing: 0.12em">FILTRE D’AFFICHAGE</span>
+          <span class="chip emerald" style="font-size: 10.5px; padding: 4px 10px">Appliquer</span>
+        </div>
+
+        <!-- Tableau des paquets -->
+        <div id="table" class="panel" style="position: absolute; left: 60px; top: 336px; width: 1160px; height: 246px; overflow: hidden; background: rgba(9, 16, 30, 0.92)">
+          <div style="display: flex; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid rgba(148, 180, 220, 0.2); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #6f86a8">
+            <span class="col-n">N°</span><span class="col-t">Temps</span><span class="col-s">Source</span><span class="col-d">Destination</span><span class="col-p">Proto</span><span class="col-i">Information</span>
+          </div>
+          <div class="pkt-row"><span class="col-n">1</span><span class="col-t">0.000000</span><span class="col-s">192.168.1.24</span><span class="col-d">142.250.75.14</span><span class="col-p"><span class="badge tcp">TCP</span></span><span class="col-i">[SYN] seq=0 win=64240</span></div>
+          <div class="pkt-row"><span class="col-n">2</span><span class="col-t">0.000042</span><span class="col-s">192.168.1.1</span><span class="col-d">192.168.1.24</span><span class="col-p"><span class="badge dns">DNS</span></span><span class="col-i">Standard query A example.com</span></div>
+          <div class="pkt-row"><span class="col-n">3</span><span class="col-t">0.021300</span><span class="col-s">142.250.75.14</span><span class="col-d">192.168.1.24</span><span class="col-p"><span class="badge tcp">TCP</span></span><span class="col-i">[SYN, ACK] seq=0 ack=1</span></div>
+          <div class="pkt-row sel"><span class="col-n">4</span><span class="col-t">0.021480</span><span class="col-s">192.168.1.24</span><span class="col-d">142.250.75.14</span><span class="col-p"><span class="badge tls">TLS</span></span><span class="col-i">Client Hello (SNI=example.com)</span></div>
+          <div class="pkt-row"><span class="col-n">5</span><span class="col-t">0.064820</span><span class="col-s">142.250.75.14</span><span class="col-d">192.168.1.24</span><span class="col-p"><span class="badge tls">TLS</span></span><span class="col-i">Server Hello, Certificate</span></div>
+          <div class="pkt-row"><span class="col-n">6</span><span class="col-t">0.128400</span><span class="col-s">192.168.1.24</span><span class="col-d">142.250.75.14</span><span class="col-p"><span class="badge tls">TLS</span></span><span class="col-i">Application Data</span></div>
+        </div>
+
+        <div class="vignette"></div>
+        <div class="watermark"><b>AH</b> Portfolio · 2025</div>
+        <div id="fade" class="fade" style="opacity: 1"></div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+      tl.to("#fade", { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 0);
+      tl.to("#fade", { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 5.55);
+
+      // Titre
+      tl.from("#eyebrow", { opacity: 0, x: -24, duration: 0.5 }, 0.15);
+      tl.from("#t1", { opacity: 0, y: 40, duration: 0.7 }, 0.25);
+      tl.from("#t2", { opacity: 0, y: 28, duration: 0.65 }, 0.42);
+      tl.from("#t3", { opacity: 0, y: 18, duration: 0.5 }, 0.6);
+
+      // Vignette de trafic
+      tl.from("#wave-panel", { opacity: 0, x: 36, duration: 0.65 }, 0.35);
+      tl.fromTo("#wave-line", { strokeDasharray: 900, strokeDashoffset: 900 }, { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut" }, 0.7);
+      tl.to("#wave-area", { opacity: 1, duration: 0.8 }, 1.4);
+      tl.to("#wave-dot", { opacity: 1, duration: 0.3 }, 2.0);
+      tl.fromTo(".rec", { opacity: 0.15 }, { opacity: 1, duration: 0.4, repeat: 8, yoyo: true, ease: "steps(1)" }, 0.7);
+
+      // Filtre
+      tl.from("#filter", { opacity: 0, y: 22, duration: 0.55 }, 0.65);
+      tl.fromTo("#filter-caret", { opacity: 0 }, { opacity: 1, duration: 0.28, repeat: 9, yoyo: true, ease: "steps(1)" }, 0.95);
+
+      // Tableau
+      tl.from("#table", { opacity: 0, y: 28, duration: 0.6 }, 0.8);
+      tl.from(".pkt-row", { opacity: 0, x: -22, stagger: 0.14, duration: 0.36, ease: "power2.out" }, 1.0);
+      tl.from(".pkt-row.sel", { backgroundColor: "rgba(34, 211, 238, 0)", duration: 0.5 }, 2.0);
+
+      // Flottement
+      tl.to("#wave-panel", { y: -6, duration: 1.4, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.8);
+      tl.to("#table", { y: -4, duration: 1.3, repeat: 2, yoyo: true, ease: "sine.inOut", overwrite: "auto" }, 1.9);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,192 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Icon from "@/components/Icon.astro";
+import VideoLoop from "@/components/VideoLoop.astro";
+import { href, blogPath, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+import { site } from "@/data/site";
+import { entrySlug, formatDate, readingTime } from "@/lib/posts";
+import { getPosts } from "@/lib/content";
+
+interface Props {
+  entry: CollectionEntry<"blog">;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const tr = t(lang);
+const d = entry.data;
+const slug = entrySlug(entry.id);
+const { Content } = await render(entry);
+const minutes = readingTime(entry.body);
+
+const posts = await getPosts(lang);
+const index = posts.findIndex((p) => p.id === entry.id);
+const next = posts[(index + 1) % posts.length];
+const prev = posts[(index - 1 + posts.length) % posts.length];
+const nextSlug = next ? entrySlug(next.id) : "";
+const prevSlug = prev ? entrySlug(prev.id) : "";
+
+const pagePath = blogPath(lang, slug);
+const title = `${d.title} — ${site.name}`;
+const coverUrl = new URL(`${site.base}/media/${d.cover}-poster.jpg`, site.url).href;
+
+const jsonLd = {
+  "@type": "BlogPosting",
+  headline: d.title,
+  description: d.description,
+  datePublished: d.date,
+  dateModified: d.date,
+  inLanguage: lang,
+  image: coverUrl,
+  url: new URL(`${site.base}${pagePath}`, site.url).href,
+  keywords: d.tags.join(", "),
+  author: { "@type": "Person", name: site.name, url: site.github },
+  publisher: { "@type": "Person", name: site.name },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={d.description}
+  lang={lang}
+  path={pagePath}
+  image={`media/${d.cover}-poster.jpg`}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <!-- En-tête article -->
+    <header class="relative overflow-hidden border-b border-line bg-surface/30">
+      <div class="bg-grid absolute inset-0 opacity-50" aria-hidden="true"></div>
+      <div class="bg-glow -top-24 left-1/4 h-72 w-72 bg-blue-500/25" aria-hidden="true"></div>
+      <div class="container-page relative py-12 md:py-16">
+        <nav aria-label={lang === "fr" ? "Fil d’Ariane" : "Breadcrumb"} class="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
+          <a href={href("home", lang)} class="transition hover:text-accent">{tr.nav.home}</a>
+          <span aria-hidden="true">/</span>
+          <a href={href("blog", lang)} class="transition hover:text-accent">{tr.nav.blog}</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink" aria-current="page">{d.title}</span>
+        </nav>
+
+        <div class="mx-auto mt-8 max-w-3xl text-center" data-hero-anim>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            {d.tags.map((tag) => <span class="chip">#{tag}</span>)}
+          </div>
+          <h1 class="mt-4 text-3xl font-bold leading-[1.1] tracking-tight text-ink sm:text-4xl md:text-5xl">
+            {d.title}
+          </h1>
+          <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{d.description}</p>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-xs text-muted">
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="calendar" size={14} />
+              <time datetime={d.date}>{tr.common.publishedOn} {formatDate(d.date, lang)}</time>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="clock" size={14} />
+              {minutes} {tr.common.minRead}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="user" size={14} />
+              {site.name}
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Couverture -->
+    <div class="container-page relative -mt-0 pt-8">
+      <div class="relative overflow-hidden rounded-3xl border border-line bg-[#0b1322] shadow-2xl shadow-blue-950/20" data-hero-anim>
+        <div class="aspect-video">
+          <VideoLoop src={d.cover} autoplay eager alt={d.title} class="h-full w-full object-cover" />
+        </div>
+        <div class="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/10"></div>
+      </div>
+    </div>
+
+    <!-- Contenu -->
+    <div class="section relative overflow-hidden pt-12! md:pt-16!">
+      <div class="container-page relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
+        <div class="prose-custom mx-auto w-full max-w-3xl min-w-0" data-reveal>
+          <Content />
+
+          <div class="mt-10 flex flex-wrap gap-1.5 not-prose">
+            {d.tags.map((tag) => <span class="chip">#{tag}</span>)}
+          </div>
+        </div>
+
+        <aside class="hidden space-y-5 lg:sticky lg:top-24 lg:block" data-reveal>
+          <div class="card p-5">
+            <p class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+              {lang === "fr" ? "À propos de l’auteur" : "About the author"}
+            </p>
+            <div class="mt-3 flex items-center gap-3">
+              <img
+                src={new URL(`${site.base}/media/avatar.webp`, site.url).href}
+                alt=""
+                width="48"
+                height="48"
+                class="h-12 w-12 rounded-full border border-line object-cover"
+                loading="lazy"
+              />
+              <div>
+                <p class="font-display text-sm font-bold text-ink">{site.name}</p>
+                <p class="text-xs text-muted">{tr.meta.jobTitle}</p>
+              </div>
+            </div>
+            <p class="mt-3 text-sm leading-relaxed text-muted">{tr.footer.tagline}</p>
+            <a href={href("about", lang)} class="link-arrow mt-4">
+              {tr.common.seeAbout}
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
+
+          <div class="card p-5">
+            <p class="font-display text-base font-bold text-ink">{tr.common.contactMe}</p>
+            <p class="mt-1.5 text-sm text-muted">{tr.pages.contact.description}</p>
+            <a href={href("contact", lang)} class="btn btn-primary btn-sm mt-4 w-full">
+              <Icon name="send" size={14} />
+              {tr.nav.contact}
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <!-- Articles précédent / suivant -->
+  <section class="border-t border-line bg-surface/30">
+    <div class="container-page grid gap-4 py-10 sm:grid-cols-2">
+      {
+        prev && (
+          <a href={href("blog", lang, `${prevSlug}/`)} class="card group flex flex-col gap-2 p-6">
+            <span class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-muted">
+              <Icon name="arrow-left" size={14} />
+              {tr.common.previousArticle}
+            </span>
+            <span class="font-display text-lg font-bold text-ink transition group-hover:text-accent">
+              {prev.data.title}
+            </span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a
+            href={href("blog", lang, `${nextSlug}/`)}
+            class="card group flex flex-col gap-2 p-6 sm:items-end sm:text-right"
+          >
+            <span class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-muted">
+              {tr.common.nextArticle}
+              <Icon name="arrow-right" size={14} />
+            </span>
+            <span class="font-display text-lg font-bold text-ink transition group-hover:text-accent">
+              {next.data.title}
+            </span>
+          </a>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Résumé — Abdelkerim Hamid Barkai (EN)</title>
+    <style>
+      @font-face {
+        font-family: "Space Grotesk";
+        src: url("../hyperframes/_shared/space-grotesk.woff2") format("woff2");
+        font-weight: 300 700;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url("../hyperframes/_shared/plus-jakarta.woff2") format("woff2");
+        font-weight: 200 800;
+        font-display: block;
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --ink: #0a1729;
+        --muted: #465a78;
+        --accent: #1d4ed8;
+        --cyan: #0e7490;
+        --line: #d9e3f1;
+        --soft: #f2f6fc;
+      }
+      html,
+      body {
+        background: #ffffff;
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", "DejaVu Sans", sans-serif;
+        font-size: 9.2pt;
+        line-height: 1.48;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .page {
+        width: 210mm;
+        height: 296.8mm;
+        margin: 0 auto;
+        padding: 12mm 13mm 9mm;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .page::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        right: 0;
+        height: 4.2mm;
+        background: linear-gradient(90deg, #1d4ed8, #0e7490 60%, #22d3ee);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 7mm;
+        padding-bottom: 5mm;
+        border-bottom: 1.5px solid var(--line);
+      }
+      .photo {
+        width: 25mm;
+        height: 30mm;
+        object-fit: cover;
+        object-position: center top;
+        border-radius: 3.5mm;
+        border: 1.5px solid var(--line);
+        flex-shrink: 0;
+      }
+      .head-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .eyebrow {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 7.2pt;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--cyan);
+      }
+      h1 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 23pt;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.04;
+        margin-top: 1.4mm;
+      }
+      .role {
+        font-size: 10pt;
+        font-weight: 600;
+        color: var(--accent);
+        margin-top: 1.2mm;
+      }
+      .contact {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2mm 5mm;
+        margin-top: 2.6mm;
+        font-size: 8pt;
+        color: var(--muted);
+      }
+      .contact span {
+        display: inline-flex;
+        align-items: center;
+        gap: 1.4mm;
+      }
+      .contact b {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 60mm;
+        gap: 7mm;
+        margin-top: 5mm;
+        flex: 1;
+      }
+      .col-main > section + section {
+        margin-top: 4.6mm;
+      }
+      .col-side > section + section {
+        margin-top: 4.6mm;
+      }
+      h2 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 8.4pt;
+        font-weight: 700;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 2.4mm;
+        margin-bottom: 2.2mm;
+      }
+      h2::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+      p.lead {
+        color: var(--muted);
+        text-align: justify;
+        hyphens: auto;
+      }
+      .item + .item {
+        margin-top: 3mm;
+      }
+      .item-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 3mm;
+      }
+      .item-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 10.2pt;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .item-meta {
+        font-size: 7.6pt;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .item-sub {
+        font-size: 8.2pt;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .item-text {
+        color: var(--muted);
+        margin-top: 0.7mm;
+      }
+      .tools {
+        font-size: 7.4pt;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        margin-top: 0.9mm;
+      }
+      .edu {
+        border-left: 2px solid rgba(29, 78, 216, 0.35);
+        padding-left: 3.4mm;
+      }
+      .edu .item-meta {
+        display: inline-block;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 2mm;
+        margin-right: 1.8mm;
+      }
+      .side-block {
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 3.5mm;
+        padding: 3.6mm 4mm;
+      }
+      .side-block h2 {
+        margin-bottom: 2mm;
+      }
+      .skill-group + .skill-group {
+        margin-top: 2.6mm;
+      }
+      .skill-group h3 {
+        font-size: 8.3pt;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2mm;
+        margin-top: 1.2mm;
+      }
+      .chip {
+        font-size: 7.6pt;
+        font-weight: 500;
+        color: #1e3a5f;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.5mm 2.2mm;
+        line-height: 1.35;
+      }
+      ul.plain {
+        list-style: none;
+      }
+      ul.plain li {
+        display: flex;
+        justify-content: space-between;
+        gap: 2mm;
+        color: var(--muted);
+      }
+      ul.plain li + li {
+        margin-top: 1mm;
+      }
+      ul.plain li b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      ul.plain li span {
+        font-size: 8pt;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      ul.dots {
+        list-style: none;
+        color: var(--muted);
+      }
+      ul.dots li {
+        position: relative;
+        padding-left: 3.4mm;
+      }
+      ul.dots li + li {
+        margin-top: 1mm;
+      }
+      ul.dots li::before {
+        content: "";
+        position: absolute;
+        left: 0.4mm;
+        top: 1.75mm;
+        width: 1.3mm;
+        height: 1.3mm;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2563eb, #22d3ee);
+      }
+      ul.linklist {
+        list-style: none;
+      }
+      ul.linklist li + li {
+        margin-top: 1.6mm;
+      }
+      ul.linklist b {
+        display: block;
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 8.2pt;
+        line-height: 1.3;
+      }
+      ul.linklist span {
+        display: block;
+        color: var(--muted);
+        font-size: 7.7pt;
+        line-height: 1.35;
+        word-break: break-all;
+      }
+      footer {
+        margin-top: 4mm;
+        padding-top: 2.4mm;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 4mm;
+        font-size: 7.4pt;
+        color: var(--muted);
+      }
+      footer b {
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      @media screen {
+        body {
+          background: #e6ecf5;
+          padding: 8mm 0;
+        }
+        .page {
+          background: #fff;
+          box-shadow: 0 12px 40px rgba(15, 35, 70, 0.18);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <img class="photo" src="../../public/media/profile-640.webp" alt="" />
+        <div class="head-main">
+          <p class="eyebrow">Curriculum vitae · 2025</p>
+          <h1>Abdelkerim Hamid Barkai</h1>
+          <p class="role">Computer science student · Web developer · Cybersecurity enthusiast</p>
+          <div class="contact">
+            <span><b>✉</b> abdelkerimhamidbarkai@gmail.com</span>
+            <span><b>⌘</b> github.com/abdelkerimhamidbarkai-droid</span>
+            <span><b>in</b> linkedin.com/in/abdelkerim-hamid-barkaï-a4818444a</span>
+            <span><b>◉</b> abdelkerimhamidbarkai-droid.github.io/portfolio</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="cols">
+        <div class="col-main">
+          <section>
+            <h2>Profile</h2>
+            <p class="lead">
+              A computer science student, I am equally passionate about web development and cybersecurity — two
+              complementary ways of building useful, reliable products. I analyse network traffic with Wireshark, I code in
+              C and C++ (SDL2, OOP) and I work daily on Linux with VS Code and Git. I am looking for missions, a job or
+              collaborations where I can put this technical curiosity to work on ambitious projects.
+            </p>
+          </section>
+
+          <section>
+            <h2>Projects</h2>
+            <article class="item">
+              <div class="item-head">
+                <span class="item-title">3D video game in C with SDL2</span>
+                <span class="item-meta">2025 · C developer / graphics</span>
+              </div>
+              <p class="item-text">
+                A 3D video game written entirely in C with the SDL2 library: software rendering, a fixed-timestep game loop
+                and input handling, with no external engine.
+              </p>
+              <p class="tools">C · SDL2 · Makefile · Git</p>
+            </article>
+            <article class="item">
+              <div class="item-head">
+                <span class="item-title">Elevator simulator in C++ (OOP)</span>
+                <span class="item-meta">2025 · C++ developer</span>
+              </div>
+              <p class="item-text">
+                Object-oriented model of a multi-floor elevator: classes, inheritance, encapsulation and a state machine to
+                handle calls and movements.
+              </p>
+              <p class="tools">C++ · OOP · Makefile · Git</p>
+            </article>
+            <article class="item">
+              <div class="item-head">
+                <span class="item-title">Road traffic analysis</span>
+                <span class="item-meta">2025 · Developer</span>
+              </div>
+              <p class="item-text">
+                A tool that analyses traffic flow and determines whether circulation is fluid, dense or blocked from flow
+                data, with a clear output for analysis.
+              </p>
+              <p class="tools">C++ · Algorithms · Makefile · Git</p>
+            </article>
+          </section>
+
+          <section>
+            <h2>Education</h2>
+            <article class="item edu">
+              <div>
+                <span class="item-meta">Ongoing</span>
+                <span class="item-sub">University programme</span>
+              </div>
+              <p class="item-title" style="font-size: 9.8pt; margin-top: 0.7mm">Computer science studies</p>
+              <p class="item-text">Programming, data structures, systems, networks and web development.</p>
+            </article>
+            <article class="item edu">
+              <div>
+                <span class="item-meta">2025</span>
+                <span class="item-sub">Self-learning</span>
+              </div>
+              <p class="item-title" style="font-size: 9.8pt; margin-top: 0.7mm">Supervised personal projects</p>
+              <p class="item-text">C and SDL2, object-oriented C++, network traffic analysis with Wireshark.</p>
+            </article>
+          </section>
+        </div>
+
+        <aside class="col-side">
+          <section class="side-block">
+            <h2>Skills</h2>
+            <div class="skill-group">
+              <h3>Web development</h3>
+              <div class="chips">
+                <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span
+                ><span class="chip">Responsive design</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <h3>Programming &amp; systems</h3>
+              <div class="chips">
+                <span class="chip">C</span><span class="chip">C++ / OOP</span><span class="chip">SDL2</span
+                ><span class="chip">Linux</span><span class="chip">VS Code</span><span class="chip">Git</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <h3>Cybersecurity &amp; networks</h3>
+              <div class="chips">
+                <span class="chip">Wireshark</span><span class="chip">Traffic analysis</span
+                ><span class="chip">Network protocols</span><span class="chip">Application security</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="side-block">
+            <h2>Languages</h2>
+            <ul class="plain">
+              <li><b>French</b><span>Fluent</span></li>
+              <li><b>English</b><span>Fluent</span></li>
+            </ul>
+          </section>
+
+          <section class="side-block">
+            <h2>Interests</h2>
+            <ul class="dots">
+              <li>Cybersecurity</li>
+              <li>Low-level programming</li>
+              <li>Linux &amp; open source</li>
+              <li>Video games</li>
+            </ul>
+          </section>
+
+          <section class="side-block">
+            <h2>Contact</h2>
+            <ul class="linklist">
+              <li><b>E-mail</b><span>abdelkerimhamidbarkai@gmail.com</span></li>
+              <li><b>GitHub</b><span>github.com/abdelkerimhamidbarkai-droid</span></li>
+              <li><b>LinkedIn</b><span>linkedin.com/in/abdelkerim-hamid-barkaï-a4818444a</span></li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+
+      <footer>
+        <span><b>Portfolio</b> — abdelkerimhamidbarkai-droid.github.io/portfolio</span>
+        <span>Provisional résumé · updated in 2025</span>
+      </footer>
+    </div>
+  </body>
+</html>

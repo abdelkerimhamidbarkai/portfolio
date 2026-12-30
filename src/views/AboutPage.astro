@@ -1,0 +1,142 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import Icon from "@/components/Icon.astro";
+import { asset, href, routes, type Lang } from "@/i18n/routes";
+import { t } from "@/i18n/ui";
+import { getContent } from "@/data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const p = tr.pages.about;
+const { values } = getContent(lang);
+
+const title = `${p.title} — ${tr.meta.jobTitle}`;
+const profileSrc = asset("media/profile-960.webp");
+const profileSrcSet = `${asset("media/profile-640.webp")} 640w, ${asset("media/profile-960.webp")} 960w`;
+---
+
+<BaseLayout title={title} description={p.description} lang={lang} path={routes.about[lang]} type="profile">
+  <PageHeader eyebrow={p.eyebrow} title={p.title} description={p.description} />
+
+  <section class="section relative overflow-hidden">
+    <div class="bg-glow -left-20 top-24 h-72 w-72 bg-blue-500/20" aria-hidden="true"></div>
+    <div class="container-page relative grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+      <!-- Photo + faits -->
+      <div class="space-y-5 lg:sticky lg:top-24" data-reveal>
+        <div class="relative mx-auto max-w-sm">
+          <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-blue-500/25 via-cyan-400/15 to-transparent blur-2xl" aria-hidden="true"></div>
+          <div class="relative overflow-hidden rounded-[1.75rem] border border-line bg-surface p-2 shadow-xl shadow-blue-950/10">
+            <img
+              src={profileSrc}
+              srcset={profileSrcSet}
+              sizes="(min-width: 1024px) 360px, 80vw"
+              width="960"
+              height="1280"
+              alt={tr.hero.photoAlt}
+              class="aspect-[4/5] w-full rounded-[1.35rem] object-cover"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+            {tr.about.factsTitle}
+          </h2>
+          <dl class="mt-4 grid grid-cols-2 gap-4">
+            {
+              tr.about.facts.map((fact) => (
+                <div>
+                  <dt class="text-xs text-muted">{fact.label}</dt>
+                  <dd class="text-gradient font-display text-xl font-bold">{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+
+      <!-- Bio -->
+      <div data-reveal style="--reveal-delay:100ms">
+        <SectionHeading
+          eyebrow={tr.sections.about.eyebrow}
+          title={tr.sections.about.title}
+        />
+        <div class="prose-custom mt-6">
+          <p>{tr.about.p1}</p>
+          <p>{tr.about.p2}</p>
+          <p>{tr.about.p3}</p>
+          <p>{tr.about.p4}</p>
+        </div>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={href("contact", lang)} class="btn btn-primary">
+            <Icon name="send" size={16} />
+            {tr.common.contactMe}
+          </a>
+          <a href={href("cv", lang)} class="btn btn-outline">
+            <Icon name="file-text" size={16} />
+            {tr.common.viewCv}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-y border-line bg-surface/30">
+    <div class="container-page">
+      <SectionHeading
+        eyebrow={tr.pages.about.eyebrow}
+        title={tr.about.valuesTitle}
+        align="center"
+      />
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          values.map((value, index) => (
+            <article class="card p-6" data-reveal style={`--reveal-delay:${index * 80}ms`}>
+              <span
+                class="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-600/15 to-cyan-500/15 text-accent"
+                aria-hidden="true"
+              >
+                <Icon name={value.icon} size={22} />
+              </span>
+              <h3 class="mt-4 font-display text-lg font-bold text-ink">{value.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{value.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="container-page">
+      <div class="card relative overflow-hidden p-8 text-center sm:p-12" data-reveal>
+        <div class="bg-glow left-1/2 top-0 h-56 w-96 -translate-x-1/2 bg-cyan-400/25" aria-hidden="true"></div>
+        <div class="relative">
+          <h2 class="font-display text-2xl font-bold text-ink sm:text-3xl">
+            {tr.sections.contact.title}
+          </h2>
+          <p class="mx-auto mt-3 max-w-xl text-muted">{tr.sections.contact.description}</p>
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a href={href("projects", lang)} class="btn btn-primary">
+              {tr.common.allProjects}
+              <Icon name="arrow-right" size={17} />
+            </a>
+            <a href={href("contact", lang)} class="btn btn-outline">
+              <Icon name="mail" size={16} />
+              {tr.common.contactMe}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,42 @@
+---
+title: "Wireshark: understanding network traffic"
+description: "Capture, filter and read packets with Wireshark to better understand how applications communicate."
+date: "2026-11-28"
+tags: ["Cybersecurity", "Networks", "Wireshark"]
+cover: "blog/wireshark-trafic-reseau"
+---
+
+Cybersecurity starts with observation. Before protecting a system, you have to understand what flows through it. **Wireshark** is the ideal tool for that: it captures packets on a network interface and makes them readable, layer by layer.
+
+## A first capture
+
+Pick an active interface (often `eth0` or `wlan0`) and start capturing. Very quickly, hundreds of lines scroll by: too many to be useful. The key is to filter.
+
+A few essential display filters:
+
+- `http` — unencrypted web traffic;
+- `dns` — domain name resolution;
+- `tcp.port == 443` — HTTPS traffic;
+- `ip.addr == 192.168.1.10` — traffic from a specific machine.
+
+## Reading a TCP connection
+
+A classic TCP exchange is easy to spot: a three-way handshake (`SYN`, `SYN-ACK`, `ACK`), then data packets, and finally the close. In Wireshark, the *Follow → TCP Stream* menu rebuilds the full conversation between client and server.
+
+By watching a DNS request followed by an HTTP connection, you literally see how a browser finds a server's address and then asks it for a page.
+
+## What you discover
+
+Analysing your own machine's traffic makes you realise how much is sent without a second thought: update requests, calls to third-party services, tracking beacons. It is a great awareness exercise.
+
+## Ethics and legality
+
+Wireshark must be used **on your own network or with explicit permission**. Capturing other people's traffic without consent is illegal and unethical. When monitoring, only target your own machine's interfaces.
+
+## Going further
+
+- Practise on public capture files (samples shipped with Wireshark).
+- Compare encrypted and unencrypted traffic to understand what TLS brings.
+- Learn to spot abnormal behaviour: request bursts, unusual ports, repeated failures.
+
+Wireshark is a wonderful teaching tool: it turns abstract concepts (TCP, IP, DNS) into visible reality. It is also an ideal first door into cybersecurity.

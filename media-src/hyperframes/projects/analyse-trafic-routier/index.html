@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>Projet — Analyse de trafic routier</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .road {
+        position: absolute;
+        left: 0;
+        top: 43px;
+        width: 100%;
+        height: 273px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #0a1526 0%, #081221 100%);
+      }
+      .road::before {
+        content: "";
+        position: absolute;
+        left: 24px;
+        top: 52px;
+        width: 472px;
+        height: 212px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(23, 39, 66, 0.92), rgba(14, 26, 46, 0.96));
+        border: 1px solid rgba(148, 180, 220, 0.16);
+      }
+      .lane-line {
+        position: absolute;
+        left: 24px;
+        width: 472px;
+        height: 0;
+        border-top: 2px dashed rgba(190, 215, 245, 0.24);
+        z-index: 2;
+      }
+      .phase {
+        position: absolute;
+        left: 24px;
+        top: 52px;
+        width: 472px;
+        height: 212px;
+        overflow: hidden;
+        z-index: 3;
+      }
+      .flow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 212px;
+      }
+      .car {
+        position: absolute;
+        width: 60px;
+        height: 34px;
+        border-radius: 9px;
+        border: 1px solid rgba(186, 230, 253, 0.55);
+        background: linear-gradient(135deg, #38bdf8, #2563eb);
+        box-shadow: 0 8px 16px -8px rgba(2, 8, 23, 0.9);
+      }
+      .car::before {
+        content: "";
+        position: absolute;
+        left: 15px;
+        top: 5px;
+        width: 26px;
+        height: 22px;
+        border-radius: 6px;
+        background: rgba(8, 22, 44, 0.72);
+        border: 1px solid rgba(186, 230, 253, 0.25);
+      }
+      .car::after {
+        content: "";
+        position: absolute;
+        right: 5px;
+        top: 11px;
+        width: 5px;
+        height: 9px;
+        border-radius: 3px;
+        background: #fef08a;
+        box-shadow: 0 0 8px rgba(254, 240, 138, 0.9);
+      }
+      .car.alt {
+        background: linear-gradient(135deg, #a5b4fc, #4f46e5);
+      }
+      .car.green {
+        background: linear-gradient(135deg, #6ee7b7, #059669);
+      }
+      .car.amber {
+        background: linear-gradient(135deg, #fcd34d, #d97706);
+      }
+      .car.rose {
+        background: linear-gradient(135deg, #fda4af, #e11d48);
+      }
+      .brake {
+        position: absolute;
+        left: 3px;
+        top: 12px;
+        width: 5px;
+        height: 8px;
+        border-radius: 2px;
+        background: #fb7185;
+        box-shadow: 0 0 12px 3px rgba(251, 113, 133, 0.9);
+        opacity: 0.25;
+      }
+      .state-txt {
+        position: absolute;
+        right: 18px;
+        top: 13px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+      }
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+        width: 66px;
+        letter-spacing: 0.04em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div id="scene-traffic" class="scene clip" data-start="0" data-duration="6" data-track-index="0">
+        <div class="grid-bg"></div>
+        <div class="glow" style="left: 720px; top: 100px; width: 520px; height: 520px; background: rgba(37, 99, 235, 0.32)"></div>
+        <div class="glow" style="left: -140px; top: 400px; width: 440px; height: 440px; background: rgba(34, 211, 238, 0.16)"></div>
+
+        <!-- Colonne texte -->
+        <div style="position: absolute; left: 64px; top: 112px; width: 590px">
+          <p class="eyebrow" id="eyebrow">Projet 03 · Simulation &amp; analyse</p>
+          <h1 class="display" style="margin-top: 18px; font-size: 72px; line-height: 1">
+            <span id="title-a" style="display: block">Trafic routier</span>
+            <span id="title-b" class="grad" style="display: block; margin-top: 4px">analyse en C++</span>
+          </h1>
+          <p id="sub" class="sub" style="margin-top: 22px; max-width: 490px">
+            Un outil qui observe la circulation et classe le trafic en trois états : fluide, dense ou bloqué.
+          </p>
+          <div id="tags" class="kbd-row" style="margin-top: 24px">
+            <span class="chip blue">C++</span>
+            <span class="chip cyan">Simulation</span>
+            <span class="chip">Analyse de données</span>
+          </div>
+
+          <div id="legend" class="panel" style="margin-top: 30px; width: 470px; padding: 15px 18px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between">
+            <div class="legend-item" data-state="fluid" style="display: flex; align-items: center; gap: 8px">
+              <span style="width: 9px; height: 9px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px rgba(52,211,153,0.9)"></span>
+              <span class="mono" style="font-size: 12px; color: #a7f3d0">Fluide</span>
+            </div>
+            <span style="width: 1px; height: 22px; background: var(--line)"></span>
+            <div class="legend-item" data-state="dense" style="display: flex; align-items: center; gap: 8px">
+              <span style="width: 9px; height: 9px; border-radius: 50%; background: #fbbf24"></span>
+              <span class="mono" style="font-size: 12px; color: #fde68a">Dense</span>
+            </div>
+            <span style="width: 1px; height: 22px; background: var(--line)"></span>
+            <div class="legend-item" data-state="blocked" style="display: flex; align-items: center; gap: 8px">
+              <span style="width: 9px; height: 9px; border-radius: 50%; background: #fb7185"></span>
+              <span class="mono" style="font-size: 12px; color: #fecdd3">Bloqué</span>
+            </div>
+          </div>
+          <p class="mono" style="margin-top: 16px; font-size: 11px; letter-spacing: 0.06em; color: #6781a5">
+            <span class="cyan">$</span> ./trafic --analyser flux.csv <span id="caret" style="display: inline-block; width: 7px; height: 12px; background: #22d3ee; vertical-align: -2px; opacity: 0"></span>
+          </p>
+        </div>
+
+        <!-- Panneau simulation -->
+        <div id="sim" class="panel" style="position: absolute; left: 700px; top: 112px; width: 520px; height: 472px; overflow: hidden">
+          <div class="window-bar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <span class="window-title">simulation · trafic.cpp</span>
+            <span id="st-fluid" class="state-txt emerald">● FLUIDE</span>
+            <span id="st-dense" class="state-txt amber" style="opacity: 0">● DENSE</span>
+            <span id="st-blocked" class="state-txt rose" style="opacity: 0">● BLOQUÉ</span>
+          </div>
+
+          <!-- Route -->
+          <div class="road">
+            <div class="lane-line" style="top: 122px"></div>
+            <div class="lane-line" style="top: 192px"></div>
+
+            <!-- Phase 1 : fluide -->
+            <div id="phase-fluid" class="phase" style="opacity: 0; visibility: hidden">
+              <div class="flow flow-fluid" data-lane="0">
+                <div class="car" style="left: 0px; top: 25px"></div>
+                <div class="car alt" style="left: 210px; top: 25px"></div>
+                <div class="car" style="left: 420px; top: 25px"></div>
+                <div class="car green" style="left: 630px; top: 25px"></div>
+              </div>
+              <div class="flow flow-fluid" data-lane="1">
+                <div class="car alt" style="left: 0px; top: 95px"></div>
+                <div class="car" style="left: 240px; top: 95px"></div>
+                <div class="car green" style="left: 480px; top: 95px"></div>
+                <div class="car alt" style="left: 720px; top: 95px"></div>
+              </div>
+              <div class="flow flow-fluid" data-lane="2">
+                <div class="car green" style="left: 0px; top: 165px"></div>
+                <div class="car" style="left: 225px; top: 165px"></div>
+                <div class="car alt" style="left: 450px; top: 165px"></div>
+                <div class="car" style="left: 675px; top: 165px"></div>
+              </div>
+            </div>
+
+            <!-- Phase 2 : dense -->
+            <div id="phase-dense" class="phase" style="opacity: 0; visibility: hidden">
+              <div class="flow flow-dense" data-lane="0">
+                <div class="car amber" style="left: 0px; top: 25px"></div>
+                <div class="car amber alt" style="left: 150px; top: 25px"></div>
+                <div class="car amber" style="left: 300px; top: 25px"></div>
+                <div class="car amber alt" style="left: 450px; top: 25px"></div>
+                <div class="car amber" style="left: 600px; top: 25px"></div>
+                <div class="car amber alt" style="left: 750px; top: 25px"></div>
+              </div>
+              <div class="flow flow-dense" data-lane="1">
+                <div class="car amber alt" style="left: 0px; top: 95px"></div>
+                <div class="car amber" style="left: 150px; top: 95px"></div>
+                <div class="car amber alt" style="left: 300px; top: 95px"></div>
+                <div class="car amber" style="left: 450px; top: 95px"></div>
+                <div class="car amber alt" style="left: 600px; top: 95px"></div>
+                <div class="car amber" style="left: 750px; top: 95px"></div>
+              </div>
+              <div class="flow flow-dense" data-lane="2">
+                <div class="car amber" style="left: 0px; top: 165px"></div>
+                <div class="car amber alt" style="left: 150px; top: 165px"></div>
+                <div class="car amber" style="left: 300px; top: 165px"></div>
+                <div class="car amber alt" style="left: 450px; top: 165px"></div>
+                <div class="car amber" style="left: 600px; top: 165px"></div>
+                <div class="car amber alt" style="left: 750px; top: 165px"></div>
+              </div>
+            </div>
+
+            <!-- Phase 3 : bloqué -->
+            <div id="phase-blocked" class="phase" style="opacity: 0; visibility: hidden">
+              <div class="queue" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%">
+                <div class="car rose" style="left: 0px; top: 25px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 70px; top: 25px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 140px; top: 25px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 210px; top: 25px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 280px; top: 25px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 350px; top: 25px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 420px; top: 25px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 0px; top: 95px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 70px; top: 95px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 140px; top: 95px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 210px; top: 95px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 280px; top: 95px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 350px; top: 95px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 420px; top: 95px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 0px; top: 165px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 70px; top: 165px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 140px; top: 165px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 210px; top: 165px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 280px; top: 165px"><span class="brake"></span></div>
+                <div class="car rose alt" style="left: 350px; top: 165px"><span class="brake"></span></div>
+                <div class="car rose" style="left: 420px; top: 165px"><span class="brake"></span></div>
+              </div>
+              <div style="position: absolute; inset: 0; background: rgba(225, 29, 72, 0.1)"></div>
+            </div>
+
+            <div id="scan" style="position: absolute; left: 24px; top: 52px; width: 472px; height: 212px; z-index: 8; pointer-events: none; border-radius: 22px; background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.16), transparent); width: 80px; left: -80px"></div>
+          </div>
+
+          <!-- Statistiques -->
+          <div style="position: absolute; left: 24px; right: 24px; top: 338px; bottom: 0; padding-top: 18px">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span class="stat-label">Débit</span>
+              <div class="bar-track" style="flex: 1; height: 8px"><span id="bar-debit" class="bar-fill" style="display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #22d3ee); transform-origin: left center; width: 100%"></span></div>
+              <span id="val-debit" class="mono" style="width: 46px; text-align: right; font-size: 12px; color: #a5f3fc">82 %</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: 14px">
+              <span class="stat-label">Densité</span>
+              <div class="bar-track" style="flex: 1; height: 8px"><span id="bar-densite" class="bar-fill" style="display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #22d3ee); transform-origin: left center; width: 100%"></span></div>
+              <span id="val-densite" class="mono" style="width: 46px; text-align: right; font-size: 12px; color: #a5f3fc">24 %</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 20px">
+              <span class="mono" style="font-size: 10px; letter-spacing: 0.2em; color: var(--muted)">ÉTAT DU TRAFIC</span>
+              <span id="big-state" class="mono emerald" style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em">FLUIDE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-shade"></div>
+        <div class="watermark"><b>AH</b> Portfolio · 2025</div>
+        <div id="fade" class="fade" style="opacity: 1"></div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+      tl.to("#fade", { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 0);
+      tl.to("#fade", { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 5.55);
+
+      // Texte
+      tl.from("#eyebrow", { opacity: 0, x: -26, duration: 0.5 }, 0.2);
+      tl.from("#title-a", { opacity: 0, y: 48, duration: 0.75 }, 0.3);
+      tl.from("#title-b", { opacity: 0, y: 48, duration: 0.75 }, 0.42);
+      tl.from("#sub", { opacity: 0, y: 24, duration: 0.6 }, 0.62);
+      tl.from("#tags .chip", { opacity: 0, y: 14, scale: 0.8, stagger: 0.08, duration: 0.4, ease: "back.out(2)" }, 0.82);
+      tl.from("#legend", { opacity: 0, y: 22, duration: 0.55 }, 0.95);
+      tl.fromTo("#caret", { opacity: 0 }, { opacity: 1, duration: 0.3, repeat: 8, yoyo: true, ease: "steps(1)" }, 1.15);
+
+      // Panneau
+      tl.from("#sim", { opacity: 0, x: 46, scale: 0.96, duration: 0.7 }, 0.32);
+      tl.from(".lane-line", { opacity: 0, scaleX: 0, transformOrigin: "left center", stagger: 0.1, duration: 0.5 }, 0.6);
+      tl.from("#sim .stat-label, #sim .bar-track, #big-state", { opacity: 0, y: 10, stagger: 0.06, duration: 0.4 }, 0.9);
+      tl.fromTo("#val-debit, #val-densite", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.0);
+
+      // Balayage lumineux
+      tl.fromTo("#scan", { x: 0, opacity: 0 }, { x: 560, opacity: 1, duration: 1.4, ease: "sine.inOut", repeat: 2, yoyo: false }, 1.2);
+
+      // ---- Phase 1 : FLUIDE (0.9 → 2.65) ----
+      tl.to("#phase-fluid", { autoAlpha: 1, duration: 0.35 }, 0.9);
+      tl.to("#legend [data-state='fluid']", { scale: 1.06, duration: 0.3 }, 0.95);
+      tl.set("#val-debit", { textContent: "82 %" }, 0.9);
+      gsap.utils.toArray(".flow-fluid").forEach((flow, i) => {
+        const period = [210, 240, 225][i];
+        const dur = [1.1, 1.2, 1.15][i];
+        tl.fromTo(flow, { x: -period }, { x: 0, duration: dur, ease: "none", repeat: 3 }, 0.9);
+      });
+
+      // ---- Phase 2 : DENSE (2.55 → 4.0) ----
+      tl.to("#phase-fluid", { autoAlpha: 0, duration: 0.25 }, 2.45);
+      tl.to("#st-fluid", { opacity: 0, duration: 0.2 }, 2.5);
+      tl.to("#phase-dense", { autoAlpha: 1, duration: 0.35 }, 2.55);
+      tl.to("#st-dense", { opacity: 1, duration: 0.2 }, 2.6);
+      tl.to("#legend [data-state='fluid']", { scale: 1, duration: 0.25 }, 2.5);
+      tl.to("#legend [data-state='dense']", { scale: 1.06, duration: 0.25 }, 2.65);
+      tl.to("#bar-debit", { scaleX: 0.46, backgroundColor: "#fbbf24", backgroundImage: "linear-gradient(90deg, #f59e0b, #fbbf24)", duration: 0.5 }, 2.55);
+      tl.to("#bar-densite", { scaleX: 0.68, backgroundImage: "linear-gradient(90deg, #f59e0b, #fbbf24)", duration: 0.5 }, 2.55);
+      tl.set("#val-debit", { textContent: "46 %" }, 2.55);
+      tl.set("#val-densite", { textContent: "68 %" }, 2.55);
+      tl.to("#val-debit, #val-densite", { color: "#fde68a", duration: 0.3 }, 2.55);
+      tl.to("#big-state", { color: "#fbbf24", duration: 0.2 }, 2.55);
+      tl.set("#big-state", { textContent: "DENSE" }, 2.55);
+      gsap.utils.toArray(".flow-dense").forEach((flow, i) => {
+        const period = 150;
+        const dur = [1.55, 1.65, 1.6][i];
+        tl.fromTo(flow, { x: -period }, { x: 0, duration: dur, ease: "none", repeat: 1 }, 2.55);
+      });
+
+      // ---- Phase 3 : BLOQUÉ (3.95 → 6) ----
+      tl.to("#phase-dense", { autoAlpha: 0, duration: 0.25 }, 3.85);
+      tl.to("#st-dense", { opacity: 0, duration: 0.2 }, 3.9);
+      tl.to("#phase-blocked", { autoAlpha: 1, duration: 0.35 }, 3.95);
+      tl.to("#st-blocked", { opacity: 1, duration: 0.2 }, 4.0);
+      tl.to("#legend [data-state='dense']", { scale: 1, duration: 0.25 }, 3.9);
+      tl.to("#legend [data-state='blocked']", { scale: 1.06, duration: 0.25 }, 4.05);
+      tl.to("#bar-debit", { scaleX: 0.08, backgroundImage: "linear-gradient(90deg, #e11d48, #fb7185)", duration: 0.5 }, 3.95);
+      tl.to("#bar-densite", { scaleX: 1, backgroundImage: "linear-gradient(90deg, #e11d48, #fb7185)", duration: 0.5 }, 3.95);
+      tl.set("#val-debit", { textContent: "8 %" }, 3.95);
+      tl.set("#val-densite", { textContent: "100 %" }, 3.95);
+      tl.to("#val-debit, #val-densite", { color: "#fecdd3", duration: 0.3 }, 3.95);
+      tl.to("#big-state", { color: "#fb7185", duration: 0.2 }, 3.95);
+      tl.set("#big-state", { textContent: "BLOQUÉ" }, 3.95);
+      tl.to(".queue", { x: 9, duration: 0.5, ease: "sine.inOut", repeat: 2, yoyo: true }, 4.05);
+      tl.fromTo(".brake", { opacity: 0.3 }, { opacity: 1, duration: 0.4, repeat: 3, yoyo: true, ease: "sine.inOut", stagger: 0.02 }, 4.05);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
