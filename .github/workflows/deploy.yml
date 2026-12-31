@@ -51,6 +51,9 @@ jobs:
 
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          # Active automatiquement Pages (source : GitHub Actions) s'il ne l'est pas encore.
+          enablement: true
 
       - name: Téléverser l'artefact
         uses: actions/upload-pages-artifact@v3
