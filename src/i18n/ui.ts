@@ -65,9 +65,9 @@ const fr = {
       "Programmeur C / C++",
     ],
     tagline:
-      "Je conçois des applications web et des projets bas niveau, avec une attention particulière portée à la sécurité.",
+      "Je conçois des sites web et des projets bas niveau, avec une attention particulière portée à la sécurité.",
     photoAlt: "Abdelkerim Hamid Barkai, en tenue traditionnelle blanche, travaillant sur son ordinateur portable.",
-    location: "FR / EN · Ouvert aux opportunités",
+    location: "Ouvert aux opportunités",
     ctaProjects: "Découvrir mes projets",
     ctaContact: "Me contacter",
   },
@@ -76,13 +76,13 @@ const fr = {
       eyebrow: "À propos",
       title: "Curieux du web, passionné de sécurité",
       description:
-        "Étudiant en informatique, je construis des applications autant que je cherche à comprendre comment les sécuriser.",
+        "Étudiant en informatique, je construis des sites web et des outils autant que je cherche à comprendre comment les sécuriser.",
     },
     featured: {
       eyebrow: "Projets",
       title: "Projets à la une",
       description:
-        "Trois réalisations qui résument mon goût pour le bas niveau, la conception orientée objet et l’analyse de données.",
+        "Trois réalisations qui résument mon goût pour la programmation bas niveau, la conception orientée objet et l’analyse de données.",
     },
     services: {
       eyebrow: "Services",
@@ -92,9 +92,9 @@ const fr = {
     },
     skills: {
       eyebrow: "Compétences",
-      title: "Mes domaines de prédilection",
+      title: "Mes compétences",
       description:
-        "Développement web, programmation système et sécurité des réseaux : des compétences complémentaires, cultivées par la pratique.",
+        "Mes langages, mes outils et mes langues, présentés simplement — des compétences complémentaires, cultivées par la pratique.",
     },
     experience: {
       eyebrow: "Parcours",
@@ -117,13 +117,13 @@ const fr = {
   },
   about: {
     p1: "Je m’appelle Abdelkerim Hamid Barkai. Étudiant en informatique, je me passionne autant pour le développement web que pour la cybersécurité — deux façons complémentaires de créer des produits utiles et fiables.",
-    p2: "Mon parcours m’a amené à explorer des terrains variés : jeu vidéo 3D en C avec SDL2, programmation orientée objet en C++ autour d’un simulateur d’ascenseur, analyse de trafic routier pour classifier la circulation. Chaque projet est une occasion d’aller plus loin dans la compréhension des systèmes.",
+    p2: "Mon parcours m’a amené à explorer des terrains variés : jeu Snake en C avec SDL2, programmation orientée objet en C++ autour d’un simulateur d’ascenseur, analyse de trafic routier en C++ pour classifier la circulation. Chaque projet est une occasion d’aller plus loin dans la compréhension des systèmes.",
     p3: "Passionné par la cybersécurité, j’analyse le trafic réseau avec Wireshark et je m’intéresse à la manière dont les applications communiquent, résistent et évoluent. Je travaille au quotidien sur Linux, avec VS Code et Git, et je reste curieux de tout ce qui touche au bas niveau.",
     p4: "Aujourd’hui, je recherche des missions, un emploi ou des collaborations où mettre cette curiosité technique au service de projets ambitieux.",
     factsTitle: "En bref",
     facts: [
       { label: "Projets réalisés", value: "3" },
-      { label: "Langues", value: "FR / EN" },
+      { label: "Langues", value: "Français · Anglais" },
       { label: "Langages", value: "C · C++ · JS" },
       { label: "Outils", value: "Linux · Git" },
     ],
@@ -203,7 +203,7 @@ const fr = {
       eyebrow: "Compétences",
       title: "Boîte à outils technique",
       description:
-        "Des compétences en développement web, programmation système et analyse réseau — complétées par une veille régulière.",
+        "Mes langages, mes outils et mes langues au quotidien — complétés par une veille régulière.",
     },
     skillsLevelsTitle: "Niveaux par technologie",
     skillsLearningTitle: "En cours d’apprentissage",
@@ -217,7 +217,7 @@ const fr = {
       eyebrow: "Projets",
       title: "Mes réalisations",
       description:
-        "Trois projets pour explorer le rendu 3D bas niveau, la conception orientée objet et l’analyse de données.",
+        "Trois projets pour explorer la programmation bas niveau, la conception orientée objet et l’analyse de données.",
     },
     blog: {
       eyebrow: "Blog",
@@ -235,8 +235,7 @@ const fr = {
       eyebrow: "CV",
       title: "Mon curriculum vitae",
       description: "Une version à jour de mon parcours, téléchargeable en PDF ou consultable ci-dessous.",
-      downloadFr: "Télécharger le CV (FR)",
-      downloadEn: "Télécharger le CV (EN)",
+      download: "Télécharger mon CV (PDF)",
       print: "Imprimer cette page",
     },
   },
@@ -263,8 +262,8 @@ const fr = {
       },
     ],
     languageItems: [
-      { name: "Français", level: "Bilingue" },
-      { name: "Anglais", level: "Bilingue" },
+      { name: "Français", level: "Avancé" },
+      { name: "Anglais", level: "Débutant (en apprentissage)" },
     ],
     interestItems: [
       "Cybersécurité",
@@ -352,9 +351,9 @@ const en: Ui = {
       "C / C++ programmer",
     ],
     tagline:
-      "I build web applications and low-level projects, with a particular focus on security.",
+      "I build websites and low-level projects, with a particular focus on security.",
     photoAlt: "Abdelkerim Hamid Barkai, wearing traditional white clothing, working on his laptop.",
-    location: "FR / EN · Open to opportunities",
+    location: "Open to opportunities",
     ctaProjects: "Explore my projects",
     ctaContact: "Get in touch",
   },
@@ -363,7 +362,7 @@ const en: Ui = {
       eyebrow: "About",
       title: "Curious about the web, passionate about security",
       description:
-        "A computer science student, I build applications as much as I seek to understand how to secure them.",
+        "A computer science student, I build websites and tools as much as I seek to understand how to secure them.",
     },
     featured: {
       eyebrow: "Projects",
@@ -379,9 +378,9 @@ const en: Ui = {
     },
     skills: {
       eyebrow: "Skills",
-      title: "My areas of focus",
+      title: "My skills",
       description:
-        "Web development, systems programming and network security: complementary skills built through practice.",
+        "My languages, tools and spoken languages, laid out simply — complementary skills built through practice.",
     },
     experience: {
       eyebrow: "Journey",
@@ -404,13 +403,13 @@ const en: Ui = {
   },
   about: {
     p1: "My name is Abdelkerim Hamid Barkai. A computer science student, I am equally passionate about web development and cybersecurity — two complementary ways of building useful, reliable products.",
-    p2: "My journey has led me to explore varied ground: a 3D video game in C with SDL2, object-oriented programming in C++ through an elevator simulator, and road traffic analysis to classify traffic flow. Every project is a chance to go deeper into how systems work.",
+    p2: "My journey has led me to explore varied ground: a Snake game in C with SDL2, object-oriented programming in C++ through an elevator simulator, and road traffic analysis in C++ to classify traffic flow. Every project is a chance to go deeper into how systems work.",
     p3: "Passionate about cybersecurity, I analyse network traffic with Wireshark and I am fascinated by how applications communicate, resist and evolve. I work daily on Linux with VS Code and Git, and I stay curious about everything low-level.",
     p4: "Today I am looking for missions, a job or collaborations where I can put this technical curiosity to work on ambitious projects.",
     factsTitle: "Quick facts",
     facts: [
       { label: "Projects built", value: "3" },
-      { label: "Languages", value: "FR / EN" },
+      { label: "Languages", value: "French · English" },
       { label: "Programming", value: "C · C++ · JS" },
       { label: "Tools", value: "Linux · Git" },
     ],
@@ -490,7 +489,7 @@ const en: Ui = {
       eyebrow: "Skills",
       title: "Technical toolbox",
       description:
-        "Skills in web development, systems programming and network analysis — complemented by regular watch.",
+        "My languages, tools and spoken languages in daily use — complemented by regular watch.",
     },
     skillsLevelsTitle: "Level by technology",
     skillsLearningTitle: "Currently learning",
@@ -504,7 +503,7 @@ const en: Ui = {
       eyebrow: "Projects",
       title: "My work",
       description:
-        "Three projects exploring low-level 3D rendering, object-oriented design and data analysis.",
+        "Three projects exploring low-level programming, object-oriented design and data analysis.",
     },
     blog: {
       eyebrow: "Blog",
@@ -522,8 +521,7 @@ const en: Ui = {
       eyebrow: "Résumé",
       title: "My curriculum vitae",
       description: "An up-to-date version of my background, downloadable as PDF or readable below.",
-      downloadFr: "Download résumé (FR)",
-      downloadEn: "Download résumé (EN)",
+      download: "Download my résumé (PDF)",
       print: "Print this page",
     },
   },
@@ -550,8 +548,8 @@ const en: Ui = {
       },
     ],
     languageItems: [
-      { name: "French", level: "Fluent" },
-      { name: "English", level: "Fluent" },
+      { name: "French", level: "Advanced" },
+      { name: "English", level: "Beginner (learning)" },
     ],
     interestItems: [
       "Cybersecurity",

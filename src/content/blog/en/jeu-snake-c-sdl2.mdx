@@ -1,0 +1,52 @@
+---
+title: "Building a Snake game in C with SDL2"
+description: "A hands-on look at a Snake game in C with SDL2: grid, movement, collisions, score and game loop."
+date: "2026-10-24"
+tags: ["C", "SDL2", "Game dev"]
+cover: "blog/jeu-snake-c-sdl2-en"
+---
+
+Snake looks like a simple arcade game: a snake moves on a grid, eats apples and grows. I wanted to build it **in C with SDL2 only**, to practise real-time logic without an engine or a high-level library. Here are the main ideas.
+
+## Why SDL2 instead of an engine?
+
+SDL2 only provides a window, a 2D rendering context, event handling and audio. All the game logic — grid, movement, collisions, score — has to be written. That is exactly what makes the exercise instructive: you understand every step between a key press and what appears on screen.
+
+## One grid, one array of segments
+
+The snake is stored as an array of `(x, y)` cells. On each tick, the head moves one cell in the current direction and the body follows:
+
+```c
+for (int i = length - 1; i > 1; i--) {
+    body[i] = body[i - 1];
+}
+body[0].x += dir.x;
+body[0].y += dir.y;
+```
+
+When the snake eats an apple, the length grows instead of shifting the last segment. Otherwise the tail disappears naturally: that is what makes the movement look smooth.
+
+## Preventing U-turns
+
+A new direction cannot be the opposite of the previous one, otherwise the snake runs into itself in a single cell. We remember the current direction and only accept a new key press if it is not its opposite. Arrow keys (or WASD) are read on every loop iteration, without moving the snake directly.
+
+## Apples, collisions and score
+
+The apple spawns on a random free cell. After each move we check three things: leaving the grid, hitting the body and eating the apple. On collision the game stops and a game-over screen shows the score. A key press starts a new run.
+
+## A solid game loop
+
+A game must not depend on how fast the machine is. The classic loop separates logic updates from display:
+
+- read keyboard events;
+- advance the simulation at a steady interval;
+- draw the grid, the snake and the apple;
+- speed up slightly as the score rises.
+
+This separation avoids teleporting when a frame takes longer to draw.
+
+## What I take away
+
+Building this Snake strengthened my C skills: pointers, arrays, memory management and the SDL2 event loop. I also learned to organise the project into clear modules (`game.c`, `render.c`, `input.c`) and build cleanly with a `Makefile`. Above all, I no longer see a game as a black box: I know what happens between the key press and the cell being drawn.
+
+If you want to get started, begin with a grid and a one-cell snake, then add the apple, collisions and the score. The rest will follow.

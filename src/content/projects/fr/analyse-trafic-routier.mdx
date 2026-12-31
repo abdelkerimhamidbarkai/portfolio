@@ -1,34 +1,34 @@
 ---
 title: "Analyse de trafic routier"
-summary: "Un outil qui analyse la circulation et détermine si le trafic est fluide, dense ou bloqué."
-role: "Développeur"
+summary: "Un outil en C++ (POO) qui analyse une vidéo de circulation et indique si le trafic est fluide, dense ou bloqué."
+role: "Développeur C++"
 year: "2025"
-tools: ["C++", "Algorithmique", "Makefile", "Git"]
+tools: ["C++", "POO", "Algorithmique", "Makefile", "Git"]
 cover: "projects/analyse-trafic-routier"
 repo: null
 live: null
 featured: true
 order: 3
 highlights:
-  - "Classification automatique de la circulation : fluide, dense ou bloquée"
-  - "Traitement de données de trafic et calcul d'indicateurs simples à interpréter"
-  - "Résumé lisible avec état du trafic et recommandations de lecture"
+  - "Analyse d'une vidéo de circulation routière pour évaluer le trafic"
+  - "Classification automatique : fluide, dense ou bloquée"
+  - "Résumé clair avec état du trafic et indicateurs"
 ---
 
 ## Contexte
 
-Comprendre la circulation routière à partir de données est un problème concret, à la croisée de l'algorithmique et de l'analyse de données. Ce projet consiste à analyser le trafic d'un réseau routier et à **indiquer si la circulation est fluide, dense ou bloquée**.
+Ce projet consiste à analyser automatiquement une **vidéo de circulation routière** : à partir des images, l'outil évalue le trafic et **indique s'il est fluide, dense ou bloqué**. C'est un exercice concret de programmation orientée objet en C++, à la croisée de l'algorithmique et de l'analyse d'images.
 
 ## Ce que j'ai réalisé
 
-- **Lecture et structuration des données** : prise en compte des voies, des débits et des mesures de vitesse.
-- **Calcul d'indicateurs** : taux d'occupation et vitesses moyennes pour évaluer la qualité de la circulation.
+- **Lecture de la vidéo** : parcours des images de la séquence et suivi du flux de véhicules.
+- **Calcul d'indicateurs** : taux d'occupation des voies et estimation de la vitesse moyenne des véhicules pour évaluer la qualité de la circulation.
 - **Classification** : règles de décision permettant de ranger l'état du trafic dans l'une des trois catégories — *fluide*, *dense* ou *bloquée*.
-- **Affichage des résultats** : synthèse claire par axe ou par zone, facile à lire et à comparer.
+- **Affichage des résultats** : synthèse claire de l'état du trafic, facile à lire et à comparer d'une séquence à l'autre.
 
 ## Défis & apprentissages
 
-Le choix des seuils de classification a demandé plusieurs itérations pour rester pertinent selon les situations. Ce projet m'a fait progresser en C++ et en conception d'algorithmes, ainsi qu'en présentation de résultats de façon compréhensible.
+Le choix des seuils de classification a demandé plusieurs itérations pour rester pertinent selon les séquences. Ce projet m'a fait progresser en C++ orienté objet et en conception d'algorithmes, ainsi qu'en présentation de résultats de façon compréhensible.
 
 ## Code source
 

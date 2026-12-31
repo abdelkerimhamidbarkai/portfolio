@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr" data-v="1">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Projet — Simulateur d'ascenseur en C++ (POO)</title>
+    <link rel="stylesheet" href="projects.css" />
+    <script src="i18n.js"></script>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="grid"></div>
+    <div class="frame"></div>
+
+    <div class="topbar">
+      <span><i class="dot"></i><span data-i18n="topbar">Projet 02 · C++ / POO</span></span>
+      <span class="year">2025</span>
+    </div>
+
+    <main class="content">
+      <div class="copy">
+        <h1 data-i18n="title" data-html="true">
+          Simulateur d'ascenseur <span class="grad">en C++</span>
+        </h1>
+        <p class="subtitle" data-i18n="subtitle">
+          Un projet de programmation orientée objet en C++ : modélisation d'un ascenseur multi-étages, de ses états et
+          de ses déplacements.
+        </p>
+        <ul class="features">
+          <li data-i18n="f1">Classes, encapsulation et héritage</li>
+          <li data-i18n="f2">Machine à états : appels, portes, direction</li>
+          <li data-i18n="f3">Simulation multi-étages avec affichage</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">C++</span>
+          <span class="tag">POO</span>
+          <span class="tag">Makefile</span>
+          <span class="tag">Git</span>
+        </div>
+      </div>
+
+      <section class="stage">
+        <div class="stage-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="file">ascenseur.cpp — POO</span>
+          <span class="badge">C++ · POO</span>
+        </div>
+        <div class="stage-body">
+          <div class="variant" data-v="1">
+            <div class="lift-wrap" data-variant="1"></div>
+          </div>
+          <div class="variant" data-v="2">
+            <div class="lift-wrap" data-variant="2"></div>
+          </div>
+          <div class="variant" data-v="3">
+            <div class="lift-wrap" data-variant="3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const I18N = {
+        fr: {
+          topbar: "Projet 02 · C++ / POO",
+          title: 'Simulateur d\'ascenseur <span class="grad">en C++</span>',
+          subtitle:
+            "Un projet de programmation orientée objet en C++ : modélisation d'un ascenseur multi-étages, de ses états et de ses déplacements.",
+          f1: "Classes, encapsulation et héritage",
+          f2: "Machine à états : appels, portes, direction",
+          f3: "Simulation multi-étages avec affichage",
+          roof: "Ascenseur · 6 niveaux",
+          statesTitle: "Machine à états",
+          classesTitle: "Classes C++",
+          classTag: "classe",
+          states: { stop: "ARRÊT", up: "MONTÉE", down: "DESCENTE", open: "PORTES OUVERTES" },
+        },
+        en: {
+          topbar: "Project 02 · C++ / OOP",
+          title: 'Elevator <span class="grad">simulator</span><br />in C++ (OOP)',
+          subtitle:
+            "An object-oriented programming project in C++: modelling a multi-floor elevator, its states and its movements.",
+          f1: "Classes, encapsulation and inheritance",
+          f2: "State machine: calls, doors, direction",
+          f3: "Multi-floor simulation with display",
+          roof: "Elevator · 6 floors",
+          statesTitle: "State machine",
+          classesTitle: "C++ classes",
+          classTag: "class",
+          states: { stop: "STOPPED", up: "GOING UP", down: "GOING DOWN", open: "DOORS OPEN" },
+        },
+      };
+
+      const T = I18N[window.PROJECT_LANG] || I18N.fr;
+      applyStaticI18n(T);
+
+      const LIFT = {
+        1: {
+          cabinIndex: 5,
+          cabinLabel: 1,
+          dir: "▲",
+          doorsOpen: false,
+          people: 0,
+          active: "up",
+          calls: { "4-up": true },
+        },
+        2: {
+          cabinIndex: 2,
+          cabinLabel: 4,
+          dir: "",
+          doorsOpen: true,
+          people: 3,
+          active: "open",
+          calls: {},
+        },
+        3: {
+          cabinIndex: 1,
+          cabinLabel: 5,
+          dir: "▼",
+          doorsOpen: false,
+          people: 0,
+          active: "down",
+          calls: { "2-down": true },
+        },
+      };
+
+      function buildLift(root) {
+        const cfg = LIFT[root.dataset.variant];
+        const floors = document.createElement("div");
+        floors.className = "floors";
+        for (let i = 0; i < 6; i++) {
+          const num = String(6 - i).padStart(2, "0");
+          const floor = document.createElement("div");
+          floor.className = "floor";
+          floor.innerHTML =
+            `<span class="num">${num}</span>` +
+            `<span class="doorway"></span>` +
+            `<span class="call">` +
+            `<i class="up ${cfg.calls[`${num}-up`] ? "on" : ""}"></i>` +
+            `<i class="down ${cfg.calls[`${num}-down`] ? "on" : ""}"></i>` +
+            `</span>`;
+          floors.appendChild(floor);
+        }
+
+        const building = document.createElement("div");
+        building.className = "building";
+        building.innerHTML =
+          `<div class="roof"><span>${T.roof}</span><span class="lights"><i></i><i></i><i></i></span></div>`;
+        building.appendChild(floors);
+
+        const shaft = document.createElement("div");
+        shaft.className = "shaft";
+        shaft.innerHTML = '<span class="rail left"></span><span class="rail right"></span>';
+
+        const cabin = document.createElement("div");
+        cabin.className = "cabin" + (cfg.doorsOpen ? " open" : "");
+        cabin.style.top = `calc(${cfg.cabinIndex} * (100% / 6) + 5px)`;
+        cabin.innerHTML =
+          `<span class="indicator">${cfg.dir ? cfg.dir + " " : ""}${String(cfg.cabinLabel).padStart(2, "0")}</span>` +
+          `<span class="doors"><span class="door left"></span><span class="door right"></span></span>` +
+          (cfg.people
+            ? `<span class="people">${Array.from({ length: cfg.people }, () => "<i></i>").join("")}</span>`
+            : "");
+        shaft.appendChild(cabin);
+        building.appendChild(shaft);
+
+        const panel = document.createElement("div");
+        panel.className = "side-panel";
+        const states = [
+          { key: "stop", label: T.states.stop },
+          { key: "up", label: T.states.up },
+          { key: "down", label: T.states.down },
+          { key: "open", label: T.states.open },
+        ];
+        panel.innerHTML =
+          `<div class="panel-card"><p class="panel-label">${T.statesTitle}</p><div class="states">` +
+          states
+            .map((s) => `<span class="state${s.key === cfg.active ? " on" : ""}">${s.label}</span>`)
+            .join("") +
+          `</div></div>` +
+          `<div class="panel-card"><p class="panel-label">${T.classesTitle}</p><div class="classes">` +
+          `<div class="cls">Ascenseur<span>${T.classTag}</span></div>` +
+          `<div class="cls">Requête<span>${T.classTag}</span></div>` +
+          `<div class="cls">Capteur<span>${T.classTag}</span></div>` +
+          `</div></div>`;
+
+        root.appendChild(building);
+        root.appendChild(panel);
+      }
+
+      document.querySelectorAll(".lift-wrap").forEach(buildLift);
+    </script>
+  </body>
+</html>

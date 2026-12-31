@@ -1,0 +1,36 @@
+---
+title: "Jeu Snake en C avec SDL2"
+summary: "Un jeu Snake développé en C avec la bibliothèque SDL2 : grille de jeu, déplacements du serpent, pommes, score et boucle de jeu."
+role: "Développeur C"
+year: "2025"
+tools: ["C", "SDL2", "Makefile", "Git"]
+cover: "projects/jeu-snake-sdl2"
+repo: null
+live: null
+featured: true
+order: 1
+highlights:
+  - "Déplacements du serpent sur une grille, collisions et croissance à chaque pomme mangée"
+  - "Boucle de jeu régulière et gestion des entrées clavier avec SDL2"
+  - "Score, accélération progressive et écran de fin de partie"
+---
+
+## Contexte
+
+Le Snake est un jeu d'arcade simple en apparence, mais idéal pour travailler la logique temps réel, les tableaux et la gestion des événements. J'ai choisi de le développer **en C, avec seulement SDL2** pour l'affichage et les entrées clavier.
+
+## Ce que j'ai réalisé
+
+- **Grille et déplacements** : le serpent avance d'une case à chaque pas et change de direction avec les flèches (ou ZQSD), sans possibilité de faire demi-tour.
+- **Pommes et croissance** : une pomme apparaît à une position libre de la grille ; à chaque prise, le serpent s'allonge et le score augmente.
+- **Collisions** : détection des bords de la grille et de la queue du serpent pour déclencher la fin de partie, avec possibilité de relancer une manche.
+- **Boucle de jeu** : mise à jour à pas régulier, accélération progressive au fil du score et rendu via `SDL_Renderer`.
+- **Organisation du code** : séparation entre logique de jeu, rendu et entrées, avec un `Makefile` pour compiler facilement.
+
+## Défis & apprentissages
+
+Coordonner les segments du serpent sans qu'ils se chevauchent, éviter les demi-tours et garder un rythme de jeu fluide demandent de la rigueur. Ce projet m'a fait progresser en C : pointeurs, tableaux, gestion de la mémoire et boucle d'événements SDL2.
+
+## Code source
+
+Le dépôt n'est pas encore public — il est disponible sur demande ou via mon [profil GitHub](https://github.com/abdelkerimhamidbarkai-droid).

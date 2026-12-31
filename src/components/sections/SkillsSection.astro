@@ -1,21 +1,27 @@
 ---
 import SectionHeading from "../SectionHeading.astro";
 import Icon from "../Icon.astro";
-import VideoLoop from "../VideoLoop.astro";
 import { getContent } from "@/data/content";
 import { href, type Lang } from "@/i18n/routes";
 import { t } from "@/i18n/ui";
 
 interface Props {
   lang: Lang;
-  /** Page dédiée : barres de niveau + section "en apprentissage". */
+  /** Page dédiée : barres de niveau pour chaque langage / outil. */
   detailed?: boolean;
-  /** Lecture automatique des clips quand visibles (page dédiée), sinon au survol. */
-  autoplay?: boolean;
 }
-const { lang, detailed = false, autoplay = false } = Astro.props;
+const { lang, detailed = false } = Astro.props;
 const tr = t(lang);
-const { skillCategories, learning } = getContent(lang);
+const { skillGroups, spokenLanguages, learning } = getContent(lang);
+
+const languagesGroup = skillGroups.find((g) => g.id === "languages")!;
+const toolsGroup = skillGroups.find((g) => g.id === "tools")!;
+
+/** Position sur l'anneau (0deg = en haut, sens horaire). */
+const angle = (i: number, n: number, offset = 0) => `${(((i * 360) / n + offset) % 360).toFixed(2)}deg`;
+
+const countLabel = (id: "languages" | "tools", n: number) =>
+  lang === "fr" ? `${n} ${id === "languages" ? "langages" : "outils"}` : `${n} ${id === "languages" ? "languages" : "tools"}`;
 ---
 
 <section class="section relative overflow-hidden border-y border-line bg-surface/30">
@@ -47,40 +53,78 @@ const { skillCategories, learning } = getContent(lang);
       )
     }
 
-    <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {
-        skillCategories.map((cat, index) => (
-          <article
-            class="card group flex h-full flex-col overflow-hidden"
-            data-reveal
-            data-hover-video={autoplay ? undefined : ""}
-            style={`--reveal-delay:${index * 90}ms`}
-          >
-            <div class="relative aspect-[4/3] overflow-hidden bg-[#0b1322]">
-              <VideoLoop
-                src={cat.clip}
-                autoplay={autoplay}
-                hover={!autoplay}
-                class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              />
-              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"></div>
-              <div class="absolute inset-x-4 bottom-4 flex items-center gap-3">
-                <span
-                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-cyan-200 backdrop-blur"
-                  aria-hidden="true"
-                >
-                  <Icon name={cat.icon} size={20} />
-                </span>
-                <h3 class="text-lg font-bold text-white">{cat.title}</h3>
-              </div>
-            </div>
+    <div class="mt-12 grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
+      <!-- Orbite : outils (anneau externe) + langages (anneau interne) -->
+      <div data-reveal>
+        <div class="orbit" aria-hidden="true">
+          <div class="orbit-glow"></div>
 
-            <div class="flex flex-1 flex-col p-5 sm:p-6">
-              <p class="text-sm leading-relaxed text-muted">{cat.summary}</p>
+          <div class="orbit-ring orbit-ring--outer">
+            {
+              toolsGroup.items.map((item, i) => (
+                <div class="orbit-arm" style={`--a:${angle(i, toolsGroup.items.length, 0)}`}>
+                  <span class="orbit-chip">{item.name}</span>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="orbit-ring orbit-ring--inner">
+            {
+              languagesGroup.items.map((item, i) => (
+                <div class="orbit-arm" style={`--a:${angle(i, languagesGroup.items.length, 36)}`}>
+                  <span class="orbit-chip">{item.name}</span>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="orbit-core">
+            <Icon name="code" size={26} class="text-accent" />
+            <span class="orbit-core-label">Stack</span>
+          </div>
+        </div>
+
+        <p class="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-muted">
+          <span class="inline-flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-accent-2" aria-hidden="true"></span>
+            {languagesGroup.title}
+          </span>
+          <span class="inline-flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+            {toolsGroup.title}
+          </span>
+        </p>
+      </div>
+
+      <!-- Détail : langages, outils, langues parlées -->
+      <div class="space-y-5">
+        {
+          skillGroups.map((group, index) => (
+            <div class="card p-5 sm:p-6" data-reveal style={`--reveal-delay:${index * 80}ms`}>
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="flex items-center gap-2.5 font-display text-lg font-bold text-ink">
+                  <span
+                    class:list={[
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border",
+                      group.id === "languages"
+                        ? "border-cyan-500/30 bg-cyan-500/10 text-accent-2"
+                        : "border-blue-500/30 bg-blue-500/10 text-accent",
+                    ]}
+                    aria-hidden="true"
+                  >
+                    <Icon name={group.icon} size={17} />
+                  </span>
+                  {group.title}
+                </h3>
+                <span class="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-muted">
+                  {countLabel(group.id, group.items.length)}
+                </span>
+              </div>
 
               {detailed ? (
-                <ul class="mt-5 space-y-3.5">
-                  {cat.skills.map((skill) => (
+                <ul class="mt-4 space-y-3">
+                  {group.items.map((skill) => (
                     <li>
                       <div class="flex items-center justify-between gap-3 text-sm">
                         <span class="font-medium text-ink">{skill.name}</span>
@@ -96,15 +140,37 @@ const { skillCategories, learning } = getContent(lang);
                 </ul>
               ) : (
                 <ul class="mt-4 flex flex-wrap gap-1.5">
-                  {cat.skills.map((skill) => (
+                  {group.items.map((skill) => (
                     <li class="chip">{skill.name}</li>
                   ))}
                 </ul>
               )}
             </div>
-          </article>
-        ))
-      }
+          ))
+        }
+
+        <div class="card p-5 sm:p-6" data-reveal style="--reveal-delay:160ms">
+          <h3 class="flex items-center gap-2.5 font-display text-lg font-bold text-ink">
+            <span
+              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-accent-2"
+              aria-hidden="true"
+            >
+              <Icon name="globe" size={17} />
+            </span>
+            {tr.cv.languages}
+          </h3>
+          <ul class="mt-4 space-y-2.5">
+            {
+              spokenLanguages.map((item) => (
+                <li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+                  <span class="font-medium text-ink">{item.name}</span>
+                  <span class="font-mono text-xs text-muted">{item.level}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
     </div>
 
     {

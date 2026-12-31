@@ -2,7 +2,6 @@
 import { render, type CollectionEntry } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Icon from "@/components/Icon.astro";
-import VideoLoop from "@/components/VideoLoop.astro";
 import { href, projectPath, type Lang } from "@/i18n/routes";
 import { t } from "@/i18n/ui";
 import { site } from "@/data/site";
@@ -27,7 +26,8 @@ const prev = projects[(index - 1 + projects.length) % projects.length];
 const nextSlug = next ? entrySlug(next.id) : "";
 const prevSlug = prev ? entrySlug(prev.id) : "";
 
-const m = media(d.cover);
+const m = media(d.cover, lang);
+const ogImage = `media/${d.cover}${lang === "en" ? "-en" : ""}.jpg`;
 const pagePath = projectPath(lang, slug);
 const title = `${d.title} — ${site.name}`;
 const repoUrl = d.repo ?? site.github;
@@ -40,13 +40,13 @@ const jsonLd = {
   dateCreated: d.year,
   inLanguage: lang,
   url: new URL(`${site.base}${pagePath}`, site.url).href,
-  image: new URL(`${site.base}/media/${d.cover}-poster.jpg`, site.url).href,
+  image: new URL(`${site.base}/${ogImage}`, site.url).href,
   creator: { "@type": "Person", name: site.name, url: site.github },
   keywords: d.tools.join(", "),
 };
 ---
 
-<BaseLayout title={title} description={d.summary} lang={lang} path={pagePath} image={`media/${d.cover}-poster.jpg`} jsonLd={jsonLd}>
+<BaseLayout title={title} description={d.summary} lang={lang} path={pagePath} image={ogImage} jsonLd={jsonLd}>
   <!-- En-tête projet -->
   <section class="relative overflow-hidden border-b border-line bg-surface/30">
     <div class="bg-grid absolute inset-0 opacity-50" aria-hidden="true"></div>
@@ -75,7 +75,16 @@ const jsonLd = {
 
         <div class="relative overflow-hidden rounded-2xl border border-line bg-[#0b1322] shadow-2xl shadow-blue-950/20" data-hero-anim>
           <div class="aspect-video">
-            <VideoLoop src={d.cover} autoplay eager alt={d.title} class="h-full w-full object-cover" />
+            <img
+              src={m.image}
+              alt={`${d.title} — ${lang === "fr" ? "aperçu du projet" : "project preview"}`}
+              width="1280"
+              height="720"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="h-full w-full object-cover"
+            />
           </div>
           <div class="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10"></div>
         </div>

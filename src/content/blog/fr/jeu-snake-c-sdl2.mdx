@@ -1,0 +1,52 @@
+---
+title: "Créer un jeu Snake en C avec SDL2"
+description: "Retour d'expérience sur un jeu Snake en C avec SDL2 : grille, déplacements, collisions, score et boucle de jeu."
+date: "2026-10-24"
+tags: ["C", "SDL2", "Game dev"]
+cover: "blog/jeu-snake-c-sdl2"
+---
+
+Le Snake est un jeu d'arcade simple en apparence : un serpent avance sur une grille, mange des pommes et s'allonge. J'ai voulu le construire **en C avec SDL2 uniquement**, pour travailler la logique temps réel sans moteur ni bibliothèque de haut niveau. Voici les idées principales.
+
+## Pourquoi SDL2 plutôt qu'un moteur ?
+
+SDL2 ne fournit qu'une fenêtre, un contexte de rendu 2D, la gestion des événements et du son. Toute la logique du jeu — grille, déplacements, collisions, score — est à écrire. C'est exactement ce qui rend l'exercice formateur : on comprend chaque étape entre l'appui sur une touche et l'affichage à l'écran.
+
+## Une grille, un tableau de segments
+
+Le serpent est stocké dans un tableau de cases `(x, y)`. À chaque pas, la tête avance d'une case dans la direction courante et le corps suit :
+
+```c
+for (int i = longueur - 1; i > 1; i--) {
+    corps[i] = corps[i - 1];
+}
+corps[0].x += dir.x;
+corps[0].y += dir.y;
+```
+
+Quand le serpent mange une pomme, on augmente la longueur au lieu de décaler le dernier segment. Le reste du temps, la queue disparaît naturellement : c'est ce qui donne l'impression de déplacement fluide.
+
+## Éviter les demi-tours
+
+Une direction ne peut pas être opposée à la précédente, sinon le serpent se rentre dedans en une seule case. On mémorise la direction actuelle et on n'accepte une nouvelle entrée clavier que si elle n'est pas son inverse. Les flèches (ou ZQSD) sont lues à chaque tour de boucle, sans déplacer le serpent directement.
+
+## Pommes, collisions et score
+
+La pomme apparaît sur une case libre tirée au hasard. Après chaque déplacement, on vérifie trois choses : la sortie de la grille, la collision avec le corps et la prise de la pomme. En cas de collision, la partie s'arrête et un écran de fin affiche le score. Une touche relance une nouvelle manche.
+
+## Une boucle de jeu solide
+
+Un jeu ne doit pas dépendre de la vitesse de la machine. La boucle classique sépare la mise à jour logique de l'affichage :
+
+- lire les événements clavier ;
+- avancer la simulation à intervalle régulier ;
+- dessiner la grille, le serpent et la pomme ;
+- accélérer légèrement le rythme au fil du score.
+
+Cette séparation évite les téléportations quand une image met plus de temps à s'afficher.
+
+## Ce que j'en retiens
+
+Écrire ce Snake m'a fait progresser en C : pointeurs, tableaux, gestion de la mémoire et boucle d'événements SDL2. J'ai aussi appris à organiser le projet en modules clairs (`game.c`, `render.c`, `input.c`) et à compiler proprement avec un `Makefile`. Surtout, je ne vois plus un jeu comme une boîte noire : je sais ce qui se passe entre la touche pressée et la case dessinée.
+
+Si tu veux te lancer, commence par afficher une grille et un serpent d'une seule case, puis ajoute la pomme, les collisions et le score. Le reste suivra.

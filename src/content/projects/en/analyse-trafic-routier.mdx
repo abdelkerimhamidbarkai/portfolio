@@ -1,34 +1,34 @@
 ---
 title: "Road traffic analysis"
-summary: "A tool that analyses traffic flow and determines whether circulation is fluid, dense or blocked."
-role: "Developer"
+summary: "A C++ (OOP) tool that analyses a traffic video and reports whether flow is fluid, dense or blocked."
+role: "C++ developer"
 year: "2025"
-tools: ["C++", "Algorithms", "Makefile", "Git"]
+tools: ["C++", "OOP", "Algorithms", "Makefile", "Git"]
 cover: "projects/analyse-trafic-routier"
 repo: null
 live: null
 featured: true
 order: 3
 highlights:
-  - "Automatic traffic classification: fluid, dense or blocked"
-  - "Traffic data processing and easy-to-read indicators"
-  - "Clear summary with traffic status and reading guidance"
+  - "Analysis of a road traffic video to assess circulation"
+  - "Automatic classification: fluid, dense or blocked"
+  - "Clear summary with traffic status and indicators"
 ---
 
 ## Context
 
-Understanding road traffic from data is a concrete problem at the crossroads of algorithms and data analysis. This project analyses traffic on a road network and **reports whether circulation is fluid, dense or blocked**.
+This project analyses a **road traffic video** automatically: from the frames, the tool assesses traffic and **reports whether circulation is fluid, dense or blocked**. It is a concrete object-oriented C++ exercise at the crossroads of algorithms and image analysis.
 
 ## What I built
 
-- **Data reading and structuring**: accounting for lanes, flow rates and speed measurements.
-- **Indicator computation**: occupancy rates and average speeds to assess traffic quality.
+- **Video reading**: stepping through the frames of the sequence and tracking the flow of vehicles.
+- **Indicator computation**: lane occupancy and estimated average vehicle speed to assess traffic quality.
 - **Classification**: decision rules sorting traffic into one of three categories — *fluid*, *dense* or *blocked*.
-- **Result display**: a clear summary per road or area, easy to read and compare.
+- **Result display**: a clear summary of the traffic status, easy to read and compare across sequences.
 
 ## Challenges & learnings
 
-Choosing the classification thresholds took several iterations to stay relevant across situations. This project improved my C++ and algorithm design skills, as well as my ability to present results in an understandable way.
+Choosing the classification thresholds took several iterations to stay relevant across sequences. This project improved my object-oriented C++ and algorithm design skills, as well as my ability to present results in an understandable way.
 
 ## Source code
 

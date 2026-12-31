@@ -112,6 +112,22 @@ export default function Hero3D() {
     const lines = new THREE.LineSegments(lineGeo, lineMat);
     group.add(lines);
 
+    // La constellation s'adapte au thème (clair / sombre) sans recharger la page.
+    const applyTheme = () => {
+      const dark = document.documentElement.classList.contains("dark");
+      pointsMat.color.set(dark ? 0x7dd3fc : 0x1d4ed8);
+      pointsMat.opacity = dark ? 0.9 : 0.6;
+      pointsMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+      pointsMat.needsUpdate = true;
+      lineMat.color.set(dark ? 0x38bdf8 : 0x2563eb);
+      lineMat.opacity = dark ? 0.2 : 0.24;
+      lineMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+      lineMat.needsUpdate = true;
+    };
+    applyTheme();
+    const themeObserver = new MutationObserver(applyTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
@@ -208,6 +224,7 @@ export default function Hero3D() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
+      themeObserver.disconnect();
       pointsGeo.dispose();
       lineGeo.dispose();
       pointsMat.dispose();

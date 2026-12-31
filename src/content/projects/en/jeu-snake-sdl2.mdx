@@ -1,0 +1,36 @@
+---
+title: "Snake game in C with SDL2"
+summary: "A Snake game written in C with the SDL2 library: game grid, snake movement, apples, score and game loop."
+role: "C developer"
+year: "2025"
+tools: ["C", "SDL2", "Makefile", "Git"]
+cover: "projects/jeu-snake-sdl2"
+repo: null
+live: null
+featured: true
+order: 1
+highlights:
+  - "Snake movement on a grid, collisions and growth each time an apple is eaten"
+  - "Steady game loop and keyboard input handling with SDL2"
+  - "Score, progressive speed-up and game-over screen"
+---
+
+## Context
+
+Snake looks like a simple arcade game, yet it is ideal for practising real-time logic, arrays and event handling. I chose to build it **in C, with SDL2 only** for display and keyboard input.
+
+## What I built
+
+- **Grid and movement**: the snake moves one cell per tick and changes direction with the arrow keys (or WASD), without being able to turn back on itself.
+- **Apples and growth**: an apple spawns on a free cell of the grid; each time it is eaten, the snake grows and the score increases.
+- **Collisions**: grid-border and self-collision detection trigger the end of the game, with the option to start a new run.
+- **Game loop**: steady fixed-step updates, progressive speed-up as the score rises and rendering through `SDL_Renderer`.
+- **Code organisation**: clear separation between game logic, rendering and input, with a `Makefile` for easy compilation.
+
+## Challenges & learnings
+
+Keeping the snake segments in sync without overlaps, preventing 180° turns and maintaining a smooth pace all take discipline. This project strengthened my C skills: pointers, arrays, memory management and the SDL2 event loop.
+
+## Source code
+
+The repository is not public yet — it is available on request or through my [GitHub profile](https://github.com/abdelkerimhamidbarkai-droid).

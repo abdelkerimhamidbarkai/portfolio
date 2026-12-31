@@ -1,10 +1,10 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import Icon from "./Icon.astro";
-import VideoLoop from "./VideoLoop.astro";
 import { href, type Lang } from "@/i18n/routes";
 import { t } from "@/i18n/ui";
 import { site } from "@/data/site";
+import { media } from "@/data/media";
 import { entrySlug } from "@/lib/posts";
 
 interface Props {
@@ -21,19 +21,23 @@ const d = entry.data;
 const slug = entrySlug(entry.id);
 const url = href("projects", lang, `${slug}/`);
 const repoUrl = d.repo ?? site.github;
+const cover = media(d.cover, lang).image;
 ---
 
 <article
   class="card group flex h-full flex-col overflow-hidden"
   data-reveal
-  data-hover-video
   style={`--reveal-delay:${delay}ms`}
 >
   <a href={url} class="relative block aspect-video overflow-hidden bg-[#0b1322]" aria-label={`${tr.common.viewProject} : ${d.title}`} tabindex="-1">
-    <VideoLoop
-      src={d.cover}
+    <img
+      src={cover}
+      alt={`${d.title} — ${lang === "fr" ? "aperçu du projet" : "project preview"}`}
+      width="1280"
+      height="720"
+      loading="lazy"
+      decoding="async"
       class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-      hover
     />
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent"></div>
     <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/60 px-3 py-1 font-mono text-[0.7rem] font-medium text-slate-100 backdrop-blur">

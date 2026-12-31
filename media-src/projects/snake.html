@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr" data-v="1">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Projet — Jeu Snake en C avec SDL2</title>
+    <link rel="stylesheet" href="projects.css" />
+    <script src="i18n.js"></script>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="grid"></div>
+    <div class="frame"></div>
+
+    <div class="topbar">
+      <span><i class="dot"></i><span data-i18n="topbar">Projet 01 · C / SDL2</span></span>
+      <span class="year">2025</span>
+    </div>
+
+    <main class="content">
+      <div class="copy">
+        <h1 data-i18n="title" data-html="true">
+          Jeu <span class="grad">Snake</span><br />en C avec SDL2
+        </h1>
+        <p class="subtitle" data-i18n="subtitle">
+          Un Snake développé en C avec la bibliothèque SDL2 : grille de jeu, déplacements du serpent, pommes, score et
+          boucle de jeu.
+        </p>
+        <ul class="features">
+          <li data-i18n="f1">Grille, déplacements et collisions</li>
+          <li data-i18n="f2">Score et accélération progressive</li>
+          <li data-i18n="f3">Boucle de jeu régulière avec SDL2</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">C</span>
+          <span class="tag">SDL2</span>
+          <span class="tag">Makefile</span>
+          <span class="tag">Git</span>
+        </div>
+      </div>
+
+      <section class="stage">
+        <div class="stage-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="file">snake.c — SDL2</span>
+          <span class="badge">C · SDL2</span>
+        </div>
+        <div class="stage-body">
+          <div class="variant" data-v="1">
+            <div class="game-wrap">
+              <div class="hud" id="hud-1"></div>
+              <div class="board" id="board-1"></div>
+              <div class="au-hint"><span data-i18n="hint">◄ ▲ ▼ ► se déplacer</span><span>P — pause</span></div>
+            </div>
+          </div>
+          <div class="variant" data-v="2">
+            <div class="game-wrap">
+              <div class="hud" id="hud-2"></div>
+              <div class="board" id="board-2"></div>
+              <div class="au-hint"><span data-i18n="hint">◄ ▲ ▼ ► se déplacer</span><span>P — pause</span></div>
+            </div>
+          </div>
+          <div class="variant" data-v="3">
+            <div class="game-wrap">
+              <div class="hud" id="hud-3"></div>
+              <div class="board" id="board-3"></div>
+              <div class="au-hint"><span data-i18n="hint">◄ ▲ ▼ ► se déplacer</span><span>P — pause</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const I18N = {
+        fr: {
+          topbar: "Projet 01 · C / SDL2",
+          title: 'Jeu <span class="grad">Snake</span><br />en C avec SDL2',
+          subtitle:
+            "Un Snake développé en C avec la bibliothèque SDL2 : grille de jeu, déplacements du serpent, pommes, score et boucle de jeu.",
+          f1: "Grille, déplacements et collisions",
+          f2: "Score et accélération progressive",
+          f3: "Boucle de jeu régulière avec SDL2",
+          hint: "◄ ▲ ▼ ► se déplacer",
+          score: "Score",
+          length: "Longueur",
+          live: "● en cours",
+          over: "■ partie terminée",
+          replay: "Score 18 · Entrée pour rejouer",
+        },
+        en: {
+          topbar: "Project 01 · C / SDL2",
+          title: 'Snake <span class="grad">game</span><br />in C with SDL2',
+          subtitle:
+            "A Snake game written in C with the SDL2 library: game grid, snake movement, apples, score and game loop.",
+          f1: "Grid, movement and collisions",
+          f2: "Score and progressive speed-up",
+          f3: "Steady game loop with SDL2",
+          hint: "◄ ▲ ▼ ► move",
+          score: "Score",
+          length: "Length",
+          live: "● in progress",
+          over: "■ game over",
+          replay: "Score 18 · Press Enter to replay",
+        },
+      };
+
+      const T = I18N[window.PROJECT_LANG] || I18N.fr;
+      applyStaticI18n(T);
+
+      const CELL = 32;
+      const CONFIG = {
+        1: {
+          score: 4,
+          len: 5,
+          dir: "right",
+          apple: [11, 5],
+          snake: [
+            [7, 5],
+            [6, 5],
+            [5, 5],
+            [4, 5],
+            [3, 5],
+          ],
+          over: false,
+        },
+        2: {
+          score: 12,
+          len: 10,
+          dir: "down",
+          apple: [9, 6],
+          snake: [
+            [9, 3],
+            [9, 2],
+            [9, 1],
+            [8, 1],
+            [7, 1],
+            [6, 1],
+            [6, 2],
+            [6, 3],
+            [6, 4],
+            [6, 5],
+          ],
+          over: false,
+        },
+        3: {
+          score: 18,
+          len: 16,
+          dir: "right",
+          apple: [4, 2],
+          snake: [
+            [12, 6],
+            [11, 6],
+            [10, 6],
+            [10, 5],
+            [10, 4],
+            [10, 3],
+            [11, 3],
+            [12, 3],
+            [13, 3],
+            [13, 4],
+            [13, 5],
+            [14, 5],
+            [14, 6],
+            [14, 7],
+            [13, 7],
+            [12, 7],
+          ],
+          over: true,
+        },
+      };
+
+      for (const [key, cfg] of Object.entries(CONFIG)) {
+        const hud = document.getElementById(`hud-${key}`);
+        hud.innerHTML =
+          `<span class="pill">${T.score}<b>${String(cfg.score).padStart(2, "0")}</b></span>` +
+          `<span class="pill">${T.length}<b>${String(cfg.len).padStart(2, "0")}</b></span>` +
+          `<span class="live">${cfg.over ? T.over : T.live}</span>`;
+
+        const board = document.getElementById(`board-${key}`);
+        cfg.snake.forEach(([x, y], i) => {
+          const seg = document.createElement("span");
+          seg.className = "seg" + (i === 0 ? ` head dir-${cfg.dir}` : i === cfg.snake.length - 1 ? " tail" : "");
+          seg.style.left = x * CELL + 3 + "px";
+          seg.style.top = y * CELL + 3 + "px";
+          if (i === 0) {
+            seg.innerHTML = '<i class="eye a"></i><i class="eye b"></i>';
+          }
+          board.appendChild(seg);
+        });
+
+        const apple = document.createElement("span");
+        apple.className = "apple";
+        apple.style.left = cfg.apple[0] * CELL + 5 + "px";
+        apple.style.top = cfg.apple[1] * CELL + 5 + "px";
+        board.appendChild(apple);
+
+        if (cfg.over) {
+          const over = document.createElement("div");
+          over.className = "game-over";
+          over.innerHTML = `<strong>GAME OVER</strong><span>${T.replay}</span>`;
+          board.appendChild(over);
+        }
+      }
+    </script>
+  </body>
+</html>

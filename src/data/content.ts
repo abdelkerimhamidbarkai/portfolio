@@ -15,14 +15,16 @@ export type Skill = {
   label: string;
 };
 
-export type SkillCategory = {
-  id: string;
+export type SkillGroup = {
+  id: "languages" | "tools";
   icon: string;
   title: string;
-  summary: string;
-  /** Clé média : public/media/<clip>.mp4 / .webm / -poster.jpg */
-  clip: string;
-  skills: Skill[];
+  items: Skill[];
+};
+
+export type SpokenLanguage = {
+  name: string;
+  level: string;
 };
 
 export type TimelineItem = {
@@ -43,7 +45,8 @@ export type ValueItem = {
 
 type Content = {
   services: Service[];
-  skillCategories: SkillCategory[];
+  skillGroups: SkillGroup[];
+  spokenLanguages: SpokenLanguage[];
   learning: string[];
   timeline: TimelineItem[];
   values: ValueItem[];
@@ -53,8 +56,8 @@ type Content = {
 const fr: Content = {
   stats: [
     { value: "3", label: "projets réalisés" },
-    { value: "5+", label: "langages & outils" },
-    { value: "2", label: "langues maîtrisées" },
+    { value: "11", label: "langages & outils" },
+    { value: "Français · Anglais", label: "langues parlées" },
     { value: "100%", label: "curiosité" },
   ],
   services: [
@@ -78,7 +81,7 @@ const fr: Content = {
       summary:
         "Applications, simulations et petits jeux : programmation procédurale ou orientée objet, de la conception aux tests.",
       bullets: [
-        "Jeux et rendus 3D avec SDL2",
+        "Jeu Snake en C avec SDL2",
         "Simulations orientées objet en C++",
         "Outils en ligne de commande",
         "Code structuré, lisible et commenté",
@@ -111,51 +114,36 @@ const fr: Content = {
       ],
     },
   ],
-  skillCategories: [
+  skillGroups: [
     {
-      id: "web",
-      icon: "monitor",
-      title: "Développement web",
-      summary:
-        "Construire des interfaces modernes, responsives et interactives avec les technologies du web.",
-      clip: "skills/web",
-      skills: [
+      id: "languages",
+      icon: "code",
+      title: "Langages",
+      items: [
         { name: "HTML", level: 80, label: "Intermédiaire" },
         { name: "CSS", level: 75, label: "Intermédiaire" },
         { name: "JavaScript", level: 65, label: "Intermédiaire" },
-        { name: "Responsive design", level: 75, label: "Intermédiaire" },
-      ],
-    },
-    {
-      id: "systems",
-      icon: "cpu",
-      title: "Programmation & systèmes",
-      summary:
-        "Du C au C++ orienté objet, dans un environnement Linux, avec les bons outils de développement.",
-      clip: "skills/programming",
-      skills: [
         { name: "C", level: 75, label: "Intermédiaire" },
-        { name: "C++ / POO", level: 70, label: "Intermédiaire" },
-        { name: "SDL2", level: 65, label: "Intermédiaire" },
-        { name: "Linux", level: 70, label: "Intermédiaire" },
-        { name: "VS Code", level: 85, label: "Avancé" },
-        { name: "Git", level: 55, label: "Notions" },
+        { name: "C++ (POO)", level: 70, label: "Intermédiaire" },
       ],
     },
     {
-      id: "security",
-      icon: "shield",
-      title: "Cybersécurité & réseaux",
-      summary:
-        "Observer, comprendre et analyser le trafic réseau pour adopter les bons réflexes de sécurité.",
-      clip: "skills/security",
-      skills: [
+      id: "tools",
+      icon: "terminal",
+      title: "Outils",
+      items: [
+        { name: "SDL2", level: 65, label: "Intermédiaire" },
+        { name: "Git", level: 55, label: "Notions" },
+        { name: "VS Code", level: 85, label: "Avancé" },
+        { name: "Linux", level: 70, label: "Intermédiaire" },
+        { name: "Makefile", level: 60, label: "Intermédiaire" },
         { name: "Wireshark", level: 65, label: "Intermédiaire" },
-        { name: "Analyse de trafic", level: 60, label: "Intermédiaire" },
-        { name: "Protocoles réseau", level: 55, label: "Notions" },
-        { name: "Sécurité applicative", level: 40, label: "En apprentissage" },
       ],
     },
+  ],
+  spokenLanguages: [
+    { name: "Français", level: "Avancé" },
+    { name: "Anglais", level: "Débutant (en apprentissage)" },
   ],
   learning: [
     "Sécurité des applications web",
@@ -175,7 +163,7 @@ const fr: Content = {
       period: "2025",
       title: "Analyse de trafic routier",
       place: "Projet personnel",
-      text: "Conception d’un outil analysant la circulation et classant le trafic en fluide, dense ou bloqué.",
+      text: "Conception d’un outil en C++ (POO) qui analyse une vidéo de circulation et classe le trafic en fluide, dense ou bloqué.",
       tag: "Projet",
       projectSlug: "analyse-trafic-routier",
     },
@@ -183,17 +171,17 @@ const fr: Content = {
       period: "2025",
       title: "Simulateur d’ascenseur en C++",
       place: "Projet personnel",
-      text: "Modélisation orientée objet d’un ascenseur multi-étages : classes, héritage et machine à états.",
+      text: "Modélisation orientée objet (POO) d’un ascenseur multi-étages en C++ : classes, héritage et machine à états.",
       tag: "Projet",
       projectSlug: "ascenseur-cpp",
     },
     {
       period: "2025",
-      title: "Jeu vidéo 3D en C / SDL2",
+      title: "Jeu Snake en C / SDL2",
       place: "Projet personnel",
-      text: "Développement d’un moteur de rendu 3D logiciel et d’une boucle de jeu complète en C avec SDL2.",
+      text: "Développement d’un jeu Snake en C avec SDL2 : grille, déplacements, collisions, score et boucle de jeu.",
       tag: "Projet",
-      projectSlug: "jeu-video-3d-sdl2",
+      projectSlug: "jeu-snake-sdl2",
     },
   ],
   values: [
@@ -223,8 +211,8 @@ const fr: Content = {
 const en: Content = {
   stats: [
     { value: "3", label: "projects built" },
-    { value: "5+", label: "languages & tools" },
-    { value: "2", label: "languages spoken" },
+    { value: "11", label: "languages & tools" },
+    { value: "French · English", label: "languages spoken" },
     { value: "100%", label: "curiosity" },
   ],
   services: [
@@ -248,7 +236,7 @@ const en: Content = {
       summary:
         "Applications, simulations and small games: procedural or object-oriented programming, from design to testing.",
       bullets: [
-        "Games and 3D rendering with SDL2",
+        "Snake game built in C with SDL2",
         "Object-oriented simulations in C++",
         "Command-line tools",
         "Structured, readable and commented code",
@@ -281,51 +269,36 @@ const en: Content = {
       ],
     },
   ],
-  skillCategories: [
+  skillGroups: [
     {
-      id: "web",
-      icon: "monitor",
-      title: "Web development",
-      summary:
-        "Building modern, responsive and interactive interfaces with web technologies.",
-      clip: "skills/web",
-      skills: [
+      id: "languages",
+      icon: "code",
+      title: "Languages",
+      items: [
         { name: "HTML", level: 80, label: "Intermediate" },
         { name: "CSS", level: 75, label: "Intermediate" },
         { name: "JavaScript", level: 65, label: "Intermediate" },
-        { name: "Responsive design", level: 75, label: "Intermediate" },
-      ],
-    },
-    {
-      id: "systems",
-      icon: "cpu",
-      title: "Programming & systems",
-      summary:
-        "From C to object-oriented C++, in a Linux environment with the right development tools.",
-      clip: "skills/programming",
-      skills: [
         { name: "C", level: 75, label: "Intermediate" },
-        { name: "C++ / OOP", level: 70, label: "Intermediate" },
-        { name: "SDL2", level: 65, label: "Intermediate" },
-        { name: "Linux", level: 70, label: "Intermediate" },
-        { name: "VS Code", level: 85, label: "Advanced" },
-        { name: "Git", level: 55, label: "Basics" },
+        { name: "C++ (OOP)", level: 70, label: "Intermediate" },
       ],
     },
     {
-      id: "security",
-      icon: "shield",
-      title: "Cybersecurity & networks",
-      summary:
-        "Observing, understanding and analysing network traffic to adopt the right security reflexes.",
-      clip: "skills/security",
-      skills: [
+      id: "tools",
+      icon: "terminal",
+      title: "Tools",
+      items: [
+        { name: "SDL2", level: 65, label: "Intermediate" },
+        { name: "Git", level: 55, label: "Basics" },
+        { name: "VS Code", level: 85, label: "Advanced" },
+        { name: "Linux", level: 70, label: "Intermediate" },
+        { name: "Makefile", level: 60, label: "Intermediate" },
         { name: "Wireshark", level: 65, label: "Intermediate" },
-        { name: "Traffic analysis", level: 60, label: "Intermediate" },
-        { name: "Network protocols", level: 55, label: "Basics" },
-        { name: "Application security", level: 40, label: "Learning" },
       ],
     },
+  ],
+  spokenLanguages: [
+    { name: "French", level: "Advanced" },
+    { name: "English", level: "Beginner (learning)" },
   ],
   learning: [
     "Web application security",
@@ -345,7 +318,7 @@ const en: Content = {
       period: "2025",
       title: "Road traffic analysis",
       place: "Personal project",
-      text: "Designed a tool analysing traffic flow and classifying it as fluid, dense or blocked.",
+      text: "Designed a C++ (OOP) tool that analyses a traffic video and classifies flow as fluid, dense or blocked.",
       tag: "Project",
       projectSlug: "analyse-trafic-routier",
     },
@@ -353,17 +326,17 @@ const en: Content = {
       period: "2025",
       title: "Elevator simulator in C++",
       place: "Personal project",
-      text: "Object-oriented model of a multi-floor elevator: classes, inheritance and a state machine.",
+      text: "Object-oriented model (OOP) of a multi-floor elevator in C++: classes, inheritance and a state machine.",
       tag: "Project",
       projectSlug: "ascenseur-cpp",
     },
     {
       period: "2025",
-      title: "3D video game in C / SDL2",
+      title: "Snake game in C / SDL2",
       place: "Personal project",
-      text: "Built a software 3D renderer and a complete game loop in C with SDL2.",
+      text: "Built a Snake game in C with SDL2: grid, movement, collisions, score and game loop.",
       tag: "Project",
-      projectSlug: "jeu-video-3d-sdl2",
+      projectSlug: "jeu-snake-sdl2",
     },
   ],
   values: [

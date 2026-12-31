@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr" data-v="1">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Projet — Analyse de trafic routier en C++ (POO)</title>
+    <link rel="stylesheet" href="projects.css" />
+    <script src="i18n.js"></script>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="grid"></div>
+    <div class="frame"></div>
+
+    <div class="topbar">
+      <span><i class="dot"></i><span data-i18n="topbar">Projet 03 · C++ / POO</span></span>
+      <span class="year">2025</span>
+    </div>
+
+    <main class="content">
+      <div class="copy">
+        <h1 data-i18n="title" data-html="true">
+          Analyse de <span class="grad">trafic routier</span> en C++
+        </h1>
+        <p class="subtitle" data-i18n="subtitle">
+          À partir d'une vidéo de circulation, l'outil analyse le flux et indique si le trafic est fluide, dense ou
+          bloqué.
+        </p>
+        <ul class="features">
+          <li data-i18n="f1">Lecture vidéo et suivi des véhicules</li>
+          <li data-i18n="f2">Indicateurs : densité, vitesse, occupation</li>
+          <li data-i18n="f3">Classification automatique en 3 états</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">C++</span>
+          <span class="tag">POO</span>
+          <span class="tag">Algorithmique</span>
+          <span class="tag">Makefile</span>
+        </div>
+      </div>
+
+      <section class="stage">
+        <div class="stage-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="file" data-i18n="file">circulation.mp4 — analyse</span>
+          <span class="badge">C++ · POO</span>
+        </div>
+        <div class="stage-body">
+          <div class="variant" data-v="1">
+            <div class="traffic-wrap" data-variant="1"></div>
+          </div>
+          <div class="variant" data-v="2">
+            <div class="traffic-wrap" data-variant="2"></div>
+          </div>
+          <div class="variant" data-v="3">
+            <div class="traffic-wrap" data-variant="3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const I18N = {
+        fr: {
+          topbar: "Projet 03 · C++ / POO",
+          title: 'Analyse de <span class="grad">trafic routier</span> en C++',
+          subtitle:
+            "À partir d'une vidéo de circulation, l'outil analyse le flux et indique si le trafic est fluide, dense ou bloqué.",
+          f1: "Lecture vidéo et suivi des véhicules",
+          f2: "Indicateurs : densité, vitesse, occupation",
+          f3: "Classification automatique en 3 états",
+          file: "circulation.mp4 — analyse",
+          statusLabel: "État du trafic",
+          density: "Densité",
+          speed: "Vitesse moy.",
+          occupancy: "Occupation",
+          car: "auto",
+          status: { 1: "FLUIDE", 2: "DENSE", 3: "BLOQUÉ" },
+        },
+        en: {
+          topbar: "Project 03 · C++ / OOP",
+          title: 'Road <span class="grad">traffic analysis</span> in C++',
+          subtitle:
+            "From a traffic video, the tool analyses flow and reports whether circulation is fluid, dense or blocked.",
+          f1: "Video reading and vehicle tracking",
+          f2: "Indicators: density, speed, occupancy",
+          f3: "Automatic 3-state classification",
+          file: "traffic.mp4 — analysis",
+          statusLabel: "Traffic state",
+          density: "Density",
+          speed: "Avg. speed",
+          occupancy: "Occupancy",
+          car: "car",
+          status: { 1: "FLUID", 2: "DENSE", 3: "BLOCKED" },
+        },
+      };
+
+      const T = I18N[window.PROJECT_LANG] || I18N.fr;
+      applyStaticI18n(T);
+
+      const TRAFFIC = {
+        1: {
+          color: "#34d399",
+          density: "24 %",
+          speed: "48 km/h",
+          occupancy: "31 %",
+          densityPct: 24,
+          occupancyPct: 31,
+          cars: [
+            [21.5, 86, "white"],
+            [40.5, 178, "blue"],
+            [59.5, 70, "silver"],
+            [78.5, 228, "teal"],
+            [21.5, 286, "amber"],
+          ],
+        },
+        2: {
+          color: "#f59e0b",
+          density: "68 %",
+          speed: "26 km/h",
+          occupancy: "74 %",
+          densityPct: 68,
+          occupancyPct: 74,
+          cars: [
+            [21.5, 58, "blue"],
+            [21.5, 152, "white"],
+            [21.5, 244, "silver"],
+            [40.5, 96, "teal"],
+            [40.5, 188, "amber"],
+            [40.5, 280, "red"],
+            [59.5, 74, "white"],
+            [59.5, 166, "blue"],
+            [78.5, 118, "silver"],
+            [78.5, 214, "teal"],
+            [78.5, 302, "white"],
+          ],
+        },
+        3: {
+          color: "#f87171",
+          density: "96 %",
+          speed: "4 km/h",
+          occupancy: "97 %",
+          densityPct: 96,
+          occupancyPct: 97,
+          cars: [
+            [21.5, 52, "white"],
+            [21.5, 124, "silver"],
+            [21.5, 196, "blue"],
+            [21.5, 268, "amber"],
+            [40.5, 84, "red"],
+            [40.5, 156, "white"],
+            [40.5, 228, "teal"],
+            [40.5, 300, "blue"],
+            [59.5, 64, "silver"],
+            [59.5, 136, "amber"],
+            [59.5, 208, "white"],
+            [78.5, 100, "blue"],
+            [78.5, 172, "silver"],
+            [78.5, 244, "red"],
+            [78.5, 308, "white"],
+          ],
+        },
+      };
+
+      function buildTraffic(root) {
+        const v = root.dataset.variant;
+        const cfg = TRAFFIC[v];
+        const status = T.status[v];
+        root.style.setProperty("--state-color", cfg.color);
+        root.innerHTML =
+          `<div class="road">` +
+          `<span class="road-edge left"></span><span class="road-edge right"></span>` +
+          `<span class="lane-line" style="left:calc(12% + 19%)"></span>` +
+          `<span class="lane-line" style="left:calc(12% + 38%)"></span>` +
+          `<span class="lane-line" style="left:calc(12% + 57%)"></span>` +
+          `</div>` +
+          `<div class="scanlines"></div>` +
+          `<div class="cars"></div>` +
+          `<div class="video-hud">` +
+          `<div class="status"><span class="label">${T.statusLabel}</span><strong>${status}</strong></div>` +
+          `<div class="metrics">` +
+          `<div class="metric"><span class="k">${T.density}</span><span class="v">${cfg.density}</span><span class="meter"><i style="width:${cfg.densityPct}%"></i></span></div>` +
+          `<div class="metric"><span class="k">${T.speed}</span><span class="v">${cfg.speed}</span><span class="meter"><i style="width:${Math.round(Number(cfg.speed.split(" ")[0]) * 1.6)}%"></i></span></div>` +
+          `<div class="metric"><span class="k">${T.occupancy}</span><span class="v">${cfg.occupancy}</span><span class="meter"><i style="width:${cfg.occupancyPct}%"></i></span></div>` +
+          `</div>` +
+          `<span class="rec">REC · 00:12</span>` +
+          `</div>`;
+
+        const cars = root.querySelector(".cars");
+        cfg.cars.forEach(([xPct, y, color], i) => {
+          const car = document.createElement("div");
+          car.className = `car c-${color}`;
+          car.style.left = xPct + "%";
+          car.style.top = y + "px";
+          cars.appendChild(car);
+
+          const box = document.createElement("div");
+          box.className = "detect";
+          box.style.left = xPct + "%";
+          box.style.top = y + "px";
+          box.style.width = "44px";
+          box.style.height = "72px";
+          box.innerHTML = `<span>${T.car} ${(0.9 + ((i * 7) % 9) / 100).toFixed(2)}</span>`;
+          cars.appendChild(box);
+        });
+      }
+
+      document.querySelectorAll(".traffic-wrap").forEach(buildTraffic);
+    </script>
+  </body>
+</html>

@@ -6,7 +6,7 @@ Site portfolio bilingue **FR / EN** d'Abdelkerim Hamid Barkai : étudiant en inf
 - 🇫🇷 Version française à la racine (`/portfolio/`)
 - 🇬🇧 Version anglaise sous `/portfolio/en/`
 
-Stack : [Astro 6](https://astro.build) + Tailwind CSS 4 + React (îlots Three.js) + MDX, avec des médias générés par [Remotion](https://www.remotion.dev) (boucle du hero) et [HyperFrames](https://hyperframes.dev) (animations des compétences, projets, articles et 404).
+Stack : [Astro 6](https://astro.build) + Tailwind CSS 4 + React (îlots Three.js) + MDX, avec des médias générés par [Remotion](https://www.remotion.dev) (boucle du hero), [HyperFrames](https://hyperframes.dev) (articles, 404) et des visuels fixes générés en HTML/Chrome headless pour les projets.
 
 ---
 
@@ -53,18 +53,20 @@ portfolio/
 │   ├── styles/global.css     # design system (tokens clair/sombre, composants, prose, print)
 │   └── assets/profile.png    # photo d'origine
 ├── public/
-│   ├── media/                # vidéos (mp4/webm), posters, stills, photos optimisées
+│   ├── media/                # vidéos (hero, articles, 404), images fixes des projets, photos optimisées
 │   ├── cv/                   # CV PDF FR / EN
 │   ├── og/og-default.jpg     # image Open Graph 1200×630
 │   ├── favicon.svg, apple-touch-icon.png
 ├── media-src/
 │   ├── remotion/             # composition Remotion du hero (HeroBg)
-│   ├── hyperframes/          # 10 compositions HyperFrames (skills, projects, blog, 404)
+│   ├── hyperframes/          # compositions HyperFrames (blog, 404, archives skills/projects)
+│   ├── projects/             # gabarits HTML des visuels fixes des projets (FR/EN)
 │   ├── cv/                   # gabarits HTML des CV PDF
 │   ├── og/og.html            # gabarit HTML de l'image Open Graph
 │   └── favicon/apple.html    # gabarit de l'icône Apple
 ├── scripts/
-│   ├── render-media.sh       # rend + encode les vidéos (mp4, webm, posters, stills)
+│   ├── render-media.sh       # rend + encode les vidéos HyperFrames/Remotion (mp4, webm, posters)
+│   ├── render-projects.sh    # génère les images fixes des projets (FR/EN) et les couvertures de l'article Snake
 │   ├── sync-hf-assets.sh     # copie GSAP/polices/base.css dans chaque clip HyperFrames
 │   ├── render-cv.sh          # génère les CV PDF FR/EN
 │   └── render-og.sh          # génère l'image OG et l'icône Apple
@@ -137,26 +139,31 @@ Chaque média est stocké dans `public/media/` sous une **clé** :
 | Clé | Usage |
 | --- | --- |
 | `hero` | Boucle vidéo du hero (Remotion), fond du hero |
-| `skills/web`, `skills/programming`, `skills/security` | Clips de la section Compétences (aperçus de chaque catégorie) |
-| `projects/<slug>` | Clip + stills `-1/-2/-3.jpg` des pages projet |
-| `blog/<slug>` | Couvertures des articles |
+| `projects/<slug>.jpg`, `<slug>-1/-2/-3.jpg` | Visuel fixe + galerie des pages projet (version EN suffixée `-en`) |
+| `blog/<slug>` | Couvertures des articles (`jeu-snake-c-sdl2` reprend le visuel Snake animé) |
 | `404` | Fond animé de la page 404 |
 
-Pour chaque clé : `<clé>.mp4` (H.264), `<clé>.webm` (VP9), `<clé>-poster.jpg`. Les navigateurs choisissent WebM puis MP4 ; le poster s'affiche avant chargement et en secours. Avec `prefers-reduced-motion: reduce`, les vidéos sont remplacées par l'image poster (aucun mouvement).
+Pour les vidéos : `<clé>.mp4` (H.264), `<clé>.webm` (VP9), `<clé>-poster.jpg`. Les navigateurs choisissent WebM puis MP4 ; le poster s'affiche avant chargement et en secours. Avec `prefers-reduced-motion: reduce`, les vidéos sont remplacées par l'image poster (aucun mouvement). Les projets utilisent désormais des images fixes (pas de vidéo).
+
+> Les compétences sont présentées sous forme d'orbite animée en CSS (langages / outils) : les anciens clips `skills/*` ne sont plus utilisés.
 
 ### Régénérer les vidéos
 
 Les compositions sources sont dans `media-src/` :
 
 - **Hero** : `media-src/remotion/` (Remotion, composition `HeroBg`, 1280×720, 30 fps, 8 s).
-- **HyperFrames** : `media-src/hyperframes/<clé>/index.html` (10 clips, 1280×720, 30 fps, 6 s) ; le CSS et le design system communs sont dans `media-src/hyperframes/_shared/base.css`.
+- **HyperFrames** : `media-src/hyperframes/<clé>/index.html` (1280×720, 30 fps, 6 s) ; le CSS et le design system communs sont dans `media-src/hyperframes/_shared/base.css`. Les compositions servent encore aux articles et à la 404.
+- **Projets** : `media-src/projects/{snake,ascenseur,trafic}.html` + `projects.css` (gabarits 1280×720, variantes FR/EN).
 
 ```bash
-# Tout re-générer (hero + 10 clips) → public/media/
+# Re-générer les images fixes des projets et les couvertures de l'article Snake
+./scripts/render-projects.sh
+
+# Re-générer les vidéos (hero, articles, 404…) → public/media/
 ./scripts/render-media.sh
 
 # Seulement certains clips (réutilise le cache /tmp/hfmedia s'il existe)
-./scripts/render-media.sh skills/security 404
+./scripts/render-media.sh 404
 
 # Forcer un nouveau rendu (ignore le cache)
 FORCE=1 ./scripts/render-media.sh hero
@@ -173,7 +180,7 @@ Le script `render-media.sh` :
 
 1. rend chaque composition HyperFrames en MP4 brut dans `/tmp/hfmedia/` (cache), ou réutilise `hero.mp4` s'il existe ;
 2. encode `public/media/<clé>.mp4` (H.264, `-crf 22`, `faststart`), `<clé>.webm` (VP9, `-crf 36`) et `<clé>-poster.jpg` (image à 2,5 s) ;
-3. génère les stills `-1.jpg`, `-2.jpg`, `-3.jpg` (à 1,5 s / 3,0 s / 4,6 s) pour les 3 projets.
+3. les images fixes des projets sont générées séparément par `render-projects.sh` (Chrome headless + FFmpeg).
 
 > Les vidéos et posters déjà générés sont versionnés dans `public/media/` : le déploiement GitHub Pages n'a pas besoin de Remotion/HyperFrames.
 
