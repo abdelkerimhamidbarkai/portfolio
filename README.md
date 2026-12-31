@@ -70,7 +70,7 @@ portfolio/
 │   ├── sync-hf-assets.sh     # copie GSAP/polices/base.css dans chaque clip HyperFrames
 │   ├── render-cv.sh          # génère les CV PDF FR/EN
 │   └── render-og.sh          # génère l'image OG et l'icône Apple
-├── wrangler.toml             # configuration Cloudflare Pages (miroir à la racine)
+├── wrangler.toml             # configuration Cloudflare Workers statique (miroir à la racine)
 ├── .nvmrc                    # version Node (22) pour les hébergeurs
 └── .github/workflows/deploy.yml  # déploiement automatique sur GitHub Pages
 ```
@@ -268,38 +268,41 @@ Par défaut : `SITE_URL=https://abdelkerimhamidbarkai-droid.github.io` et `BASE_
 
 ---
 
-## Miroir Cloudflare Pages (accès sans VPN)
+## Miroir Cloudflare Workers (accès sans VPN)
 
-Dans certaines régions ou chez certains opérateurs, les IP de GitHub Pages (`185.199.108.0/22`) sont bloquées : le site est pourtant en ligne, mais inaccessible sans VPN. Pour proposer une adresse de secours sur une autre infrastructure, le site peut être publié en **miroir sur Cloudflare Pages**, à la racine (`BASE_PATH=/`).
+Dans certaines régions ou chez certains opérateurs, les IP de GitHub Pages (`185.199.108.0/22`) sont bloquées : le site est pourtant en ligne, mais inaccessible sans VPN. Pour proposer une adresse de secours sur une autre infrastructure, le site est publié en **miroir sur Cloudflare Workers (site statique)**, à la racine.
 
-Le build lit `SITE_URL` et `BASE_PATH` (`astro.config.mjs`, repris dans `src/data/site.ts` pour canonical, Open Graph, JSON-LD, sitemap et `robots.txt`) : aucun code n'est à modifier. `wrangler.toml` et `.nvmrc` sont déjà prêts.
+Le build lit `SITE_URL` et `BASE_PATH` (`astro.config.mjs`, repris dans `src/data/site.ts` pour canonical, Open Graph, JSON-LD, sitemap et `robots.txt`). Détection automatique : si `WORKERS_CI` ou `CF_PAGES` est présent (build Cloudflare) et que `BASE_PATH` n'est pas défini, la base passe à `/`. `wrangler.toml` (assets statiques `./dist`, `404.html`) et `.nvmrc` (Node 22) sont prêts.
 
-### Déploiement automatique depuis GitHub (recommandé)
+### Déploiement automatique depuis GitHub (Workers Builds)
 
-1. **Cloudflare Dashboard** → *Workers & Pages* → *Create* → *Pages* → *Connect to Git*.
+1. **Cloudflare Dashboard** → *Workers & Pages* → *Create application* → *Connect GitHub* (ou *Import a repository*).
 2. Choisir le dépôt `abdelkerimhamidbarkai-droid/portfolio`, branche `main`.
-3. **Nom du projet** : `portfolio-abdelkerim` (doit correspondre au `name` de `wrangler.toml`).
-4. **Configuration du build** : Framework preset `Astro` (ou `None`), commande `npm run build`, dossier de sortie `dist`, dossier racine vide.
-5. *Settings → Environment variables* (Production) :
+3. **Configure your application** :
+   - **Nom du projet** : `portfolio` (doit correspondre au `name` de `wrangler.toml` → URL `https://portfolio.<sous-domaine>.workers.dev`)
+   - **Build command** : `npm run build`
+   - **Deploy command** : `npx wrangler deploy` (valeur par défaut)
+   - **Root directory** : vide
+4. Cliquer sur **Déployer**. Le build utilise `.nvmrc` (Node 22), produit `dist/`, puis `wrangler deploy` publie les assets statiques.
+5. Noter l'adresse `https://portfolio.<sous-domaine>.workers.dev` affichée, puis dans le projet → **Settings → Build → Build variables and secrets**, ajouter :
 
    | Variable | Valeur |
    | --- | --- |
-   | `NODE_VERSION` | `22` |
-   | `BASE_PATH` | `/` |
-   | `SITE_URL` | `https://portfolio-abdelkerim.pages.dev` |
-   | `PUBLIC_WEB3FORMS_KEY` | la clé Web3Forms (à ajouter aussi ici pour que le formulaire du miroir fonctionne) |
+   | `SITE_URL` | `https://portfolio.<sous-domaine>.workers.dev` |
+   | `PUBLIC_WEB3FORMS_KEY` | la clé Web3Forms (marquer comme secret) |
 
-6. *Save and Deploy*. Chaque push sur `main` met à jour le miroir ; le workflow GitHub Pages continue en parallèle (base `/portfolio`).
-7. Vérifier l'adresse **sans VPN**. Si Cloudflare attribue un autre sous-domaine `*.pages.dev`, mettre à jour `SITE_URL` et relancer le déploiement.
+   (`BASE_PATH=/` est optionnel : la base est déjà détectée automatiquement sur Cloudflare.)
+6. Relancer le déploiement (bouton **Retry** ou nouveau push sur `main`) pour que canonical, Open Graph, sitemap et `robots.txt` utilisent l'adresse `workers.dev`. Chaque push sur `main` met ensuite à jour le miroir ; le workflow GitHub Pages continue en parallèle (base `/portfolio`).
 
-### Test local / envoi direct (optionnel)
+> Si `SITE_URL` n'est pas encore défini, le site fonctionne quand même à la racine ; seules les URL canoniques/Open Graph pointent temporairement vers une valeur de secours.
+
+### Test local / déploiement manuel (optionnel)
 
 ```bash
-BASE_PATH=/ SITE_URL=https://portfolio-abdelkerim.pages.dev npm run build
-npx wrangler pages deploy dist --project-name portfolio-abdelkerim
+WORKERS_CI=1 SITE_URL=https://portfolio.<sous-domaine>.workers.dev npm run build
+npx wrangler deploy --dry-run   # vérifie la configuration sans publier
+npx wrangler deploy             # publie (nécessite npx wrangler login)
 ```
-
-La première commande produit le build « racine » (liens `/...`, canonical et sitemap vers `https://portfolio-abdelkerim.pages.dev`) ; `npx wrangler login` ouvre le navigateur pour autoriser le compte Cloudflare si besoin.
 
 > Ne pas définir `BASE_PATH=/` dans les variables GitHub Actions : le déploiement GitHub Pages a besoin de `BASE_PATH=/portfolio` (valeurs par défaut du workflow).
 

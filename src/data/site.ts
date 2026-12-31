@@ -4,7 +4,7 @@ import { BASE } from "@/i18n/routes";
  * Informations globales du site (identité, coordonnées, réseaux).
  * ⚠️ Seul fichier à modifier pour mettre à jour vos coordonnées.
  * L'URL et le chemin de base suivent le build : SITE_URL et BASE_PATH
- * (GitHub Pages par défaut, ou miroir Cloudflare Pages à la racine).
+ * (GitHub Pages par défaut, ou miroir Cloudflare Workers à la racine).
  */
 const SITE_URL = (import.meta.env.SITE ?? "https://abdelkerimhamidbarkai-droid.github.io").replace(/\/+$/, "");
 

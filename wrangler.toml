@@ -1,6 +1,11 @@
-# Configuration Cloudflare Pages (miroir accessible sans VPN).
-# Projet : https://portfolio-abdelkerim.pages.dev
-# Build : npm run build — Sortie : dist — Env : NODE_VERSION=22, BASE_PATH=/, SITE_URL=...
-name = "portfolio-abdelkerim"
+# Configuration Cloudflare Workers (site statique Astro) — miroir accessible sans VPN.
+# Projet Worker : portfolio → https://portfolio.<sous-domaine>.workers.dev
+# Build Workers (Cloudflare) : npm run build — Déploiement : npx wrangler deploy
+# Variables de build recommandées : SITE_URL=https://portfolio.<sous-domaine>.workers.dev
+# et PUBLIC_WEB3FORMS_KEY=<clé Web3Forms> (secret).
+name = "portfolio"
 compatibility_date = "2026-12-31"
-pages_build_output_dir = "./dist"
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"
