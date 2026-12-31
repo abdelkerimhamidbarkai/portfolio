@@ -10,6 +10,8 @@ export type Service = {
 
 export type Skill = {
   name: string;
+  /** Clé d'icône officielle (voir src/components/TechIcon.astro). */
+  icon: "html5" | "css" | "javascript" | "c" | "cplusplus" | "sdl" | "git" | "vscode" | "linux" | "make" | "wireshark";
   /** Niveau indicatif sur 100 (affiché en barre sur la page Compétences). */
   level: number;
   label: string;
@@ -120,11 +122,11 @@ const fr: Content = {
       icon: "code",
       title: "Langages",
       items: [
-        { name: "HTML", level: 80, label: "Intermédiaire" },
-        { name: "CSS", level: 75, label: "Intermédiaire" },
-        { name: "JavaScript", level: 65, label: "Intermédiaire" },
-        { name: "C", level: 75, label: "Intermédiaire" },
-        { name: "C++ (POO)", level: 70, label: "Intermédiaire" },
+        { name: "HTML", icon: "html5", level: 80, label: "Intermédiaire" },
+        { name: "CSS", icon: "css", level: 75, label: "Intermédiaire" },
+        { name: "JavaScript", icon: "javascript", level: 65, label: "Intermédiaire" },
+        { name: "C", icon: "c", level: 75, label: "Intermédiaire" },
+        { name: "C++ (POO)", icon: "cplusplus", level: 70, label: "Intermédiaire" },
       ],
     },
     {
@@ -132,12 +134,12 @@ const fr: Content = {
       icon: "terminal",
       title: "Outils",
       items: [
-        { name: "SDL2", level: 65, label: "Intermédiaire" },
-        { name: "Git", level: 55, label: "Notions" },
-        { name: "VS Code", level: 85, label: "Avancé" },
-        { name: "Linux", level: 70, label: "Intermédiaire" },
-        { name: "Makefile", level: 60, label: "Intermédiaire" },
-        { name: "Wireshark", level: 65, label: "Intermédiaire" },
+        { name: "SDL2", icon: "sdl", level: 65, label: "Intermédiaire" },
+        { name: "Git", icon: "git", level: 55, label: "Notions" },
+        { name: "VS Code", icon: "vscode", level: 85, label: "Avancé" },
+        { name: "Linux", icon: "linux", level: 70, label: "Intermédiaire" },
+        { name: "Makefile", icon: "make", level: 60, label: "Intermédiaire" },
+        { name: "Wireshark", icon: "wireshark", level: 65, label: "Intermédiaire" },
       ],
     },
   ],
@@ -275,11 +277,11 @@ const en: Content = {
       icon: "code",
       title: "Languages",
       items: [
-        { name: "HTML", level: 80, label: "Intermediate" },
-        { name: "CSS", level: 75, label: "Intermediate" },
-        { name: "JavaScript", level: 65, label: "Intermediate" },
-        { name: "C", level: 75, label: "Intermediate" },
-        { name: "C++ (OOP)", level: 70, label: "Intermediate" },
+        { name: "HTML", icon: "html5", level: 80, label: "Intermediate" },
+        { name: "CSS", icon: "css", level: 75, label: "Intermediate" },
+        { name: "JavaScript", icon: "javascript", level: 65, label: "Intermediate" },
+        { name: "C", icon: "c", level: 75, label: "Intermediate" },
+        { name: "C++ (OOP)", icon: "cplusplus", level: 70, label: "Intermediate" },
       ],
     },
     {
@@ -287,12 +289,12 @@ const en: Content = {
       icon: "terminal",
       title: "Tools",
       items: [
-        { name: "SDL2", level: 65, label: "Intermediate" },
-        { name: "Git", level: 55, label: "Basics" },
-        { name: "VS Code", level: 85, label: "Advanced" },
-        { name: "Linux", level: 70, label: "Intermediate" },
-        { name: "Makefile", level: 60, label: "Intermediate" },
-        { name: "Wireshark", level: 65, label: "Intermediate" },
+        { name: "SDL2", icon: "sdl", level: 65, label: "Intermediate" },
+        { name: "Git", icon: "git", level: 55, label: "Basics" },
+        { name: "VS Code", icon: "vscode", level: 85, label: "Advanced" },
+        { name: "Linux", icon: "linux", level: 70, label: "Intermediate" },
+        { name: "Makefile", icon: "make", level: 60, label: "Intermediate" },
+        { name: "Wireshark", icon: "wireshark", level: 65, label: "Intermediate" },
       ],
     },
   ],

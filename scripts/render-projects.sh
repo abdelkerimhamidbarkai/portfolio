@@ -72,5 +72,7 @@ make_blog_clip() {
 mkdir -p "$ROOT/public/media/blog"
 make_blog_clip "$ROOT/public/media/projects/jeu-snake-sdl2-2.jpg" "jeu-snake-c-sdl2"
 make_blog_clip "$ROOT/public/media/projects/jeu-snake-sdl2-en-2.jpg" "jeu-snake-c-sdl2-en"
+make_blog_clip "$ROOT/public/media/projects/analyse-trafic-routier-2.jpg" "analyse-trafic-routier"
+make_blog_clip "$ROOT/public/media/projects/analyse-trafic-routier-en-2.jpg" "analyse-trafic-routier-en"
 
 echo "Images projets et couvertures d'article générées."

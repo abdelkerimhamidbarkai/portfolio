@@ -1,0 +1,66 @@
+---
+title: "Analyser le trafic routier en C++ : fluide, dense ou bloqué"
+description: "Comment un outil en C++ orienté objet lit une vidéo de circulation et classe le trafic en trois états : fluide, dense ou bloqué."
+date: "2026-12-10"
+tags: ["C++", "POO", "Analyse d'images"]
+cover: "blog/analyse-trafic-routier"
+---
+
+Une caméra filme une route, et l'on aimerait savoir en un coup d'œil si la circulation est **fluide, dense ou bloquée**. C'est l'objectif de ce projet : prendre une vidéo de circulation en entrée et produire un état du trafic accompagné de quelques indicateurs lisibles. Je l'ai développé en **C++ orienté objet**, sans boîte noire : chaque étape du calcul correspond à une classe claire.
+
+## Lire la vidéo image par image
+
+La première brique est une classe `SourceVideo` qui ouvre le fichier et fournit les images une par une. On ne traite pas toutes les images à la fréquence de la caméra : un pas régulier, par exemple cinq images par seconde, suffit pour suivre l'évolution du trafic et garde le programme réactif.
+
+Chaque image passe ensuite dans un détecteur qui isole les zones en mouvement. L'objectif n'est pas de reconnaître la marque des voitures, mais de repérer où se trouvent les véhicules et comment ils se déplacent d'une image à l'autre. Un fond fixe et des changements de luminosité peuvent fausser la détection : un léger lissage et une mise à jour progressive du fond suffisent à stabiliser le résultat.
+
+## Trois indicateurs simples
+
+Pour résumer une scène, j'ai retenu trois mesures complémentaires :
+
+- **la densité** : la part de la chaussée couverte par les véhicules détectés ;
+- **le taux d'occupation** : la proportion de la zone surveillée où la circulation est présente sur la durée ;
+- **la vitesse moyenne estimée** : le déplacement moyen des véhicules entre deux images, converti en km/h à partir d'une échelle connue.
+
+Pris isolément, chacun de ces indicateurs peut tromper. Une route peut être très occupée mais avancer lentement, ou presque vide avec un seul véhicule à l'arrêt. C'est leur combinaison qui donne une image fiable de la situation.
+
+## Décider : fluide, dense ou bloquée
+
+La classification tient dans une classe `Classificateur` qui compare les indicateurs à des seuils. Par exemple :
+
+- **fluide** : densité faible et vitesse moyenne élevée ;
+- **dense** : densité moyenne à forte, vitesse encore significative ;
+- **bloqué** : densité très forte ou vitesse proche de zéro.
+
+```cpp
+enum class EtatTrafic { Fluide, Dense, Bloque };
+
+class Classificateur {
+public:
+    EtatTrafic evaluer(const Indicateurs& m) const {
+        if (m.densite > 0.75 || m.vitesseKmh < 8.0) return EtatTrafic::Bloque;
+        if (m.densite > 0.35 || m.vitesseKmh < 30.0) return EtatTrafic::Dense;
+        return EtatTrafic::Fluide;
+    }
+};
+```
+
+Ces valeurs sont des ordres de grandeur : les seuils exacts ont demandé plusieurs essais pour rester pertinents selon l'angle de caméra et la séquence. L'important est de les isoler dans une seule classe, facile à ajuster sans toucher au reste du programme.
+
+## Une architecture orientée objet
+
+Le projet est découpé en petites responsabilités :
+
+- `SourceVideo` lit les images ;
+- `DetecteurVehicules` repère les zones en mouvement ;
+- `CalculateurIndicateurs` produit densité, occupation et vitesse ;
+- `Classificateur` traduit ces mesures en état du trafic ;
+- `Rapport` affiche une synthèse claire pour chaque séquence.
+
+Cette séparation permet de tester chaque étape indépendamment et de remplacer une brique — par exemple le détecteur — sans réécrire la classification.
+
+## Ce que j'ai appris
+
+Ce projet m'a surtout appris à **séparer la mesure de la décision**. Les indicateurs décrivent la scène ; la classification applique des règles explicites. En C++, cela se traduit par des classes courtes, des responsabilités nettes et des seuils regroupés au même endroit. C'est aussi un bon exercice pour présenter un résultat technique de façon compréhensible : un état, trois chiffres, et une conclusion immédiate.
+
+Le projet complet est présenté sur la [fiche du projet d'analyse de trafic routier](/portfolio/projets/analyse-trafic-routier/).

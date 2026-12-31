@@ -35,12 +35,12 @@ portfolio/
 ├── src/
 │   ├── pages/                # routes FR (racine) et EN (src/pages/en/**), 404, robots.txt
 │   ├── views/                # vues de pages partagées FR/EN (Astro)
-│   ├── components/           # Header, Footer, Hero, Hero3D (Three.js), ContactForm, VideoLoop…
+│   ├── components/           # Header, Footer, Hero, Hero3D (Three.js), TechIcon (icônes officielles), ContactForm, VideoLoop…
 │   │   └── sections/         # sections de la page d'accueil
 │   ├── layouts/BaseLayout.astro  # <head>, SEO, hreflang, Open Graph, JSON-LD, thème
 │   ├── content/
 │   │   ├── projects/{fr,en}/*.mdx  # 3 projets (contenu MDX bilingue)
-│   │   └── blog/{fr,en}/*.mdx      # 3 articles (contenu MDX bilingue)
+│   │   └── blog/{fr,en}/*.mdx      # 4 articles (contenu MDX bilingue, dont analyse de trafic routier)
 │   ├── data/
 │   │   ├── site.ts           # identité, coordonnées, réseaux (source unique)
 │   │   ├── content.ts        # services, compétences, parcours, valeurs FR/EN
@@ -128,7 +128,7 @@ cover: "blog/mon-article"     # clé média (public/media/blog/mon-article.*)
 ---
 ```
 
-> Les 3 projets, 3 articles, la bio, les services et les compétences sont des **contenus d'exemple** rédigés pour lancer le site : remplacez-les par vos contenus réels quand vous le souhaitez.
+> Les 3 projets, 4 articles, la bio, les services et les compétences sont des **contenus d'exemple** rédigés pour lancer le site : remplacez-les par vos contenus réels quand vous le souhaitez.
 
 ---
 
@@ -140,7 +140,7 @@ Chaque média est stocké dans `public/media/` sous une **clé** :
 | --- | --- |
 | `hero` | Boucle vidéo du hero (Remotion), fond du hero |
 | `projects/<slug>.jpg`, `<slug>-1/-2/-3.jpg` | Visuel fixe + galerie des pages projet (version EN suffixée `-en`) |
-| `blog/<slug>` | Couvertures des articles (`jeu-snake-c-sdl2` reprend le visuel Snake animé) |
+| `blog/<slug>` | Couvertures des articles (`jeu-snake-c-sdl2` et `analyse-trafic-routier` reprennent les visuels projets animés, version EN `-en`) |
 | `404` | Fond animé de la page 404 |
 
 Pour les vidéos : `<clé>.mp4` (H.264), `<clé>.webm` (VP9), `<clé>-poster.jpg`. Les navigateurs choisissent WebM puis MP4 ; le poster s'affiche avant chargement et en secours. Avec `prefers-reduced-motion: reduce`, les vidéos sont remplacées par l'image poster (aucun mouvement). Les projets utilisent désormais des images fixes (pas de vidéo).

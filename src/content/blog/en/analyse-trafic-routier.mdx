@@ -1,0 +1,66 @@
+---
+title: "Analysing road traffic in C++: fluid, dense or blocked"
+description: "How an object-oriented C++ tool reads a traffic video and classifies traffic into three states: fluid, dense or blocked."
+date: "2026-12-10"
+tags: ["C++", "OOP", "Image analysis"]
+cover: "blog/analyse-trafic-routier-en"
+---
+
+A camera films a road, and you want to know at a glance whether traffic is **fluid, dense or blocked**. That is the goal of this project: take a traffic video as input and output a traffic state with a few readable indicators. I built it in **object-oriented C++**, without any black box: every step of the computation maps to a clear class.
+
+## Reading the video frame by frame
+
+The first building block is a `SourceVideo` class that opens the file and provides frames one by one. We do not process every frame at the camera's full frame rate: a steady step, for instance five frames per second, is enough to follow traffic changes and keeps the program responsive.
+
+Each frame then goes through a detector that isolates moving areas. The point is not to recognise car brands, but to locate vehicles and see how they move from one frame to the next. A static background and lighting changes can disturb detection: light smoothing and gradual background updates are enough to stabilise the result.
+
+## Three simple indicators
+
+To summarise a scene, I kept three complementary measurements:
+
+- **density**: the share of the road covered by detected vehicles;
+- **occupancy**: the proportion of the monitored area where traffic is present over time;
+- **estimated average speed**: the average displacement of vehicles between two frames, converted to km/h using a known scale.
+
+Taken alone, each indicator can be misleading. A road may be very busy yet moving slowly, or almost empty with a single stopped vehicle. It is their combination that gives a reliable picture of the situation.
+
+## Deciding: fluid, dense or blocked
+
+Classification lives in a `Classificateur` class that compares indicators against thresholds. For example:
+
+- **fluid**: low density and high average speed;
+- **dense**: medium to high density, with speed still significant;
+- **blocked**: very high density or speed close to zero.
+
+```cpp
+enum class EtatTrafic { Fluide, Dense, Bloque };
+
+class Classificateur {
+public:
+    EtatTrafic evaluer(const Indicateurs& m) const {
+        if (m.densite > 0.75 || m.vitesseKmh < 8.0) return EtatTrafic::Bloque;
+        if (m.densite > 0.35 || m.vitesseKmh < 30.0) return EtatTrafic::Dense;
+        return EtatTrafic::Fluide;
+    }
+};
+```
+
+These values are orders of magnitude: the exact thresholds took several iterations to stay relevant across camera angles and sequences. What matters is keeping them in a single class, easy to adjust without touching the rest of the program.
+
+## An object-oriented architecture
+
+The project is split into small responsibilities:
+
+- `SourceVideo` reads frames;
+- `DetecteurVehicules` finds moving areas;
+- `CalculateurIndicateurs` computes density, occupancy and speed;
+- `Classificateur` turns those measurements into a traffic state;
+- `Rapport` prints a clear summary for each sequence.
+
+This separation makes each step testable on its own and lets me replace one component — the detector, for instance — without rewriting the classification.
+
+## What I learned
+
+Above all, this project taught me to **separate measurement from decision**. Indicators describe the scene; classification applies explicit rules. In C++, that means short classes, clear responsibilities and thresholds grouped in one place. It is also good practice at presenting a technical result in a readable way: one state, three numbers and an immediate conclusion.
+
+The full project is presented on the [road traffic analysis project page](/portfolio/en/projects/analyse-trafic-routier/).
