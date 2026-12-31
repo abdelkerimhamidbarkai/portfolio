@@ -12,7 +12,7 @@ Stack : [Astro 6](https://astro.build) + Tailwind CSS 4 + React (îlots Three.js
 
 ## Démarrage rapide
 
-Prérequis : **Node.js 22** et npm (npm ≥ 10.8.2 est supporté par Astro 7 ; ce projet épingle Astro 6 + Vite 7 pour rester compatible avec Node 22 / npm 9).
+Prérequis : **Node.js 22** et npm (Astro 6 + Vite 7 épinglé pour rester compatible avec Node 22 / npm 9).
 
 ```bash
 npm install          # installe les dépendances
@@ -234,9 +234,20 @@ Le workflow `.github/workflows/deploy.yml` construit et publie le site à chaque
 2. `npm run check` puis `npm run build` (avec `PUBLIC_WEB3FORMS_KEY`)
 3. `actions/configure-pages@v5` → `upload-pages-artifact@v3` → `deploy-pages@v4`
 
-**À faire une seule fois** dans le dépôt GitHub `abdelkerimhamidbarkai-droid/portfolio` :
+**À faire une seule fois** dans le dépôt GitHub `abdelkerimhamidbarkai-droid/portfolio` (sans cela, l'étape « Configurer GitHub Pages » échoue avec `Get Pages site failed. Error: Not Found`) :
 
 - *Settings → Pages → Build and deployment → Source* : **GitHub Actions**.
+- Puis relancez le workflow (*Actions → Déployer sur GitHub Pages → Re-run all jobs*) ou poussez un nouveau commit.
+
+> Le `GITHUB_TOKEN` fourni par Actions ne peut pas créer le site Pages lui-même (c'est une restriction GitHub : `enablement: true` ne fonctionne qu'avec un jeton personnel). L'activation manuelle dans *Settings → Pages* suffit ensuite pour tous les déploiements suivants.
+
+### Secrets et variables à définir (optionnel)
+
+| Nom | Type | Rôle |
+| --- | --- | --- |
+| `PUBLIC_WEB3FORMS_KEY` | Secret | Clé Web3Forms pour recevoir les messages du formulaire (sans elle, le formulaire indique qu'il n'est pas configuré). |
+| `SITE_URL` | Variable | URL d'origine si vous utilisez un domaine personnalisé (défaut : `https://abdelkerimhamidbarkai-droid.github.io`). |
+| `BASE_PATH` | Variable | Chemin de base si vous changez de dépôt ou utilisez un domaine racine (`/`). Défaut : `/portfolio`. |
 
 ### Domaine personnalisé
 

@@ -52,7 +52,8 @@ jobs:
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
         with:
-          # Active automatiquement Pages (source : GitHub Actions) s'il ne l'est pas encore.
+          # Sans effet si Pages est déjà activé ; ne peut pas créer le site avec le
+          # GITHUB_TOKEN par défaut (il faut l'activer une fois dans Settings → Pages).
           enablement: true
 
       - name: Téléverser l'artefact
