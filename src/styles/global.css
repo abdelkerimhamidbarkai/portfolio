@@ -52,9 +52,15 @@
    -------------------------------------------------------------------------- */
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     background-color: var(--c-bg);
+  }
+
+  /* Défilement doux pour les ancres uniquement sur grands écrans (pas sur mobile). */
+  @media (min-width: 768px) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -285,12 +291,53 @@ html.js [data-reveal] {
   transition: opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
     transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
 }
 
 html.js [data-reveal].is-revealed {
   opacity: 1;
   transform: none;
+}
+
+/* Pause des animations CSS hors écran (orbite, bandeau défilant). */
+.orbit.is-paused .orbit-ring,
+.orbit.is-paused .orbit-chip,
+.marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+/* Téléphone : on allège tout ce qui coûte cher au défilement.
+   - pas de backdrop-filter (barre d'en-tête opaque à 94 %, etc.)
+   - halos moins flous
+   - apparitions au scroll désactivées (contenu affiché immédiatement)
+   - sections hors écran non peintes (content-visibility) */
+@media (max-width: 767px) {
+  .backdrop-blur,
+  .backdrop-blur-md,
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .site-header,
+  #mobile-menu {
+    background-color: var(--c-bg);
+  }
+
+  .bg-glow {
+    filter: blur(42px);
+    opacity: 0.42;
+  }
+
+  .dark .bg-glow {
+    opacity: 0.28;
+  }
+
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
 }
 
 /* --------------------------------------------------------------------------
@@ -933,6 +980,9 @@ html.js [data-reveal].is-revealed {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  /* Zone tactile confortable sur mobile sans changer l'espacement visuel. */
+  padding-block: 0.5rem;
+  margin-block: -0.5rem;
   font-weight: 600;
   font-size: 0.92rem;
   color: var(--c-accent);

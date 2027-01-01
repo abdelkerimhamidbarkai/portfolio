@@ -5,6 +5,24 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** État de défilement partagé (sans toucher au DOM) pour suspendre les animations coûteuses. */
+let userScrolling = false;
+let scrollIdleTimer = 0;
+
+function initScrollState(): void {
+  window.addEventListener(
+    "scroll",
+    () => {
+      userScrolling = true;
+      window.clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = window.setTimeout(() => {
+        userScrolling = false;
+      }, 160);
+    },
+    { passive: true },
+  );
+}
+
 /* --------------------------------------------------------------------------
    Thème clair / sombre
    -------------------------------------------------------------------------- */
@@ -89,7 +107,11 @@ function initReveal(): void {
   const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
   if (elements.length === 0) return;
 
-  if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+  if (
+    prefersReducedMotion() ||
+    !("IntersectionObserver" in window) ||
+    window.matchMedia("(max-width: 767px)").matches
+  ) {
     elements.forEach((el) => el.classList.add("is-revealed"));
     return;
   }
@@ -132,32 +154,64 @@ function initTypewriter(): void {
   let wordIndex = 0;
   let charIndex = 0;
   let deleting = false;
+  let timer = 0;
+  let active = true;
 
   const tick = () => {
+    if (!active) return;
+    // Pas de mutation DOM pendant le défilement : on repousse le tick.
+    if (userScrolling) {
+      timer = window.setTimeout(tick, 150);
+      return;
+    }
     const word = words[wordIndex] ?? "";
     if (!deleting) {
       charIndex += 1;
       el.textContent = word.slice(0, charIndex);
       if (charIndex >= word.length) {
         deleting = true;
-        window.setTimeout(tick, 1900);
+        timer = window.setTimeout(tick, 1900);
         return;
       }
-      window.setTimeout(tick, 55 + Math.random() * 40);
+      timer = window.setTimeout(tick, 55 + Math.random() * 40);
     } else {
       charIndex -= 1;
       el.textContent = word.slice(0, charIndex);
       if (charIndex <= 0) {
         deleting = false;
         wordIndex = (wordIndex + 1) % words.length;
-        window.setTimeout(tick, 320);
+        timer = window.setTimeout(tick, 320);
         return;
       }
-      window.setTimeout(tick, 28);
+      timer = window.setTimeout(tick, 28);
     }
   };
 
-  window.setTimeout(tick, 500);
+  const resume = (delay = 400) => {
+    window.clearTimeout(timer);
+    active = true;
+    timer = window.setTimeout(tick, delay);
+  };
+  const stop = () => {
+    active = false;
+    window.clearTimeout(timer);
+  };
+
+  // La machine à écrire ne tourne que lorsque le hero est visible : pas de
+  // mutations DOM en boucle pendant le défilement du reste de la page.
+  const target = el.closest<HTMLElement>(".hero-section") ?? el;
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) resume();
+        else stop();
+      },
+      { threshold: 0 },
+    );
+    observer.observe(target);
+  } else {
+    resume(500);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -204,15 +258,25 @@ function initAutoplayVideos(): void {
     return;
   }
 
+  const inView = new Set<HTMLVideoElement>();
+  let scrolling = false;
+  let scrollTimer = 0;
+
+  const play = (video: HTMLVideoElement) => {
+    video.muted = true;
+    const promise = video.play();
+    if (promise && typeof promise.catch === "function") promise.catch(() => {});
+  };
+
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         const video = entry.target as HTMLVideoElement;
         if (entry.isIntersecting) {
-          video.muted = true;
-          const promise = video.play();
-          if (promise && typeof promise.catch === "function") promise.catch(() => {});
+          inView.add(video);
+          if (!scrolling) play(video);
         } else {
+          inView.delete(video);
           video.pause();
         }
       });
@@ -221,6 +285,23 @@ function initAutoplayVideos(): void {
   );
 
   videos.forEach((video) => observer.observe(video));
+
+  // Pause des vidéos pendant le défilement : le décodage ne concurrence pas le scroll.
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!scrolling) {
+        scrolling = true;
+        inView.forEach((video) => video.pause());
+      }
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        scrolling = false;
+        inView.forEach(play);
+      }, 160);
+    },
+    { passive: true },
+  );
 }
 
 /* --------------------------------------------------------------------------
@@ -334,6 +415,10 @@ function initGsap(): void {
     });
   }
 
+  // ScrollTrigger (parallaxe + ligne de temps animée) réservé aux écrans larges :
+  // sur téléphone, la ligne reste pleine et aucun calcul n'est fait au défilement.
+  if (window.matchMedia("(max-width: 767px)").matches) return;
+
   if (document.querySelector("[data-parallax]")) {
     gsap.registerPlugin(ScrollTrigger);
     document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
@@ -377,6 +462,24 @@ function initGsap(): void {
 }
 
 /* --------------------------------------------------------------------------
+   Animations CSS : pause hors écran et pendant le défilement
+   -------------------------------------------------------------------------- */
+function initPauseOffscreen(): void {
+  const targets = Array.from(document.querySelectorAll<HTMLElement>(".orbit, .marquee-track"));
+  if (targets.length === 0 || !("IntersectionObserver" in window)) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle("is-paused", !entry.isIntersecting);
+      });
+    },
+    { rootMargin: "120px 0px" },
+  );
+  targets.forEach((el) => observer.observe(el));
+}
+
+/* --------------------------------------------------------------------------
    Initialisation
    -------------------------------------------------------------------------- */
 function initAll(): void {
@@ -387,6 +490,8 @@ function initAll(): void {
   initHoverVideos();
   initAutoplayVideos();
   initContactForms();
+  initPauseOffscreen();
+  initScrollState();
   initGsap();
 }
 

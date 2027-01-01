@@ -5,6 +5,7 @@ import * as THREE from "three";
  * Constellation 3D interactive (Three.js) affichée en surimpression du hero.
  * - Réagit doucement au pointeur (parallaxe)
  * - Désactivée si prefers-reduced-motion ou si WebGL est indisponible
+ * - Pause le rendu quand le hero sort de l'écran, onglet caché, et allège le rendu mobile
  */
 export default function Hero3D() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -14,11 +15,13 @@ export default function Hero3D() {
     if (!container) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        antialias: !isMobile,
         powerPreference: "low-power",
       });
     } catch {
@@ -27,7 +30,7 @@ export default function Hero3D() {
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
@@ -39,7 +42,7 @@ export default function Hero3D() {
     const group = new THREE.Group();
     scene.add(group);
 
-    const COUNT = 60;
+    const COUNT = isMobile ? 42 : 60;
     const BOUNDS = { x: 12, y: 6.5, z: 4.5 };
 
     let seed = 20250115;
@@ -98,7 +101,7 @@ export default function Hero3D() {
     const points = new THREE.Points(pointsGeo, pointsMat);
     group.add(points);
 
-    const MAX_LINES = 1400;
+    const MAX_LINES = isMobile ? 900 : 1400;
     const linePositions = new Float32Array(MAX_LINES * 6);
     const lineGeo = new THREE.BufferGeometry();
     lineGeo.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
@@ -130,6 +133,7 @@ export default function Hero3D() {
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (event: PointerEvent) => {
+      if (isMobile || event.pointerType === "touch") return;
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       pointer.tx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -148,16 +152,21 @@ export default function Hero3D() {
 
     let raf = 0;
     let running = true;
-    let visible = !document.hidden;
+    let inView = true;
+    let pageVisible = !document.hidden;
     let last = performance.now();
+    let lastDraw = 0;
+    // Sur mobile, on plafonne le rendu à ~30 i/s pour laisser du CPU au défilement.
+    const minFrameInterval = isMobile ? 1000 / 30 : 0;
 
-    const animate = (now: number) => {
-      if (!running) return;
-      raf = requestAnimationFrame(animate);
-      if (!visible) {
-        last = now;
+    function animate(now: number) {
+      raf = 0;
+      if (!running || !inView || !pageVisible) return;
+      if (minFrameInterval && now - lastDraw < minFrameInterval) {
+        raf = requestAnimationFrame(animate);
         return;
       }
+      lastDraw = now;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
 
@@ -210,17 +219,64 @@ export default function Hero3D() {
       group.position.y = Math.sin(now * 0.0004) * 0.25;
 
       renderer.render(scene, camera);
+      raf = requestAnimationFrame(animate);
+    }
+
+    let scrolling = false;
+    let scrollTimer = 0;
+
+    const schedule = () => {
+      if (!running || raf || !inView || !pageVisible || scrolling) return;
+      last = performance.now();
+      lastDraw = 0;
+      raf = requestAnimationFrame(animate);
     };
-    raf = requestAnimationFrame(animate);
+    const pause = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    // Pendant un défilement actif, on suspend le rendu WebGL (repris 140 ms après l'arrêt).
+    const onScroll = () => {
+      if (!scrolling) {
+        scrolling = true;
+        pause();
+      }
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        scrolling = false;
+        schedule();
+      }, 140);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // Ne rien rendre quand le hero n'est plus à l'écran (défilement du reste de la page).
+    let viewObserver: IntersectionObserver | undefined;
+    if ("IntersectionObserver" in window) {
+      viewObserver = new IntersectionObserver(
+        (entries) => {
+          inView = entries.some((entry) => entry.isIntersecting);
+          if (inView) schedule();
+          else pause();
+        },
+        { threshold: 0 },
+      );
+      viewObserver.observe(container);
+    }
+    schedule();
 
     const onVisibility = () => {
-      visible = !document.hidden;
+      pageVisible = !document.hidden;
+      if (pageVisible) schedule();
+      else pause();
     };
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       running = false;
-      cancelAnimationFrame(raf);
+      pause();
+      window.clearTimeout(scrollTimer);
+      window.removeEventListener("scroll", onScroll);
+      viewObserver?.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
